@@ -1,0 +1,50 @@
+# Final report
+
+| File | What it is |
+|---|---|
+| `final_report.qmd` | Source (Quarto, Typst PDF) |
+| `references.bib` | BibTeX entries |
+| `final_report.pdf` | Rendered report, 6 pages |
+| `figures/` | Copies of `docs/rq2/figures/arm_a_loglog.png` and `docs/rq4/figures/disagreement_examples.png` |
+| `check_numbers.py` | Recomputes many of the report's numbers from committed result files |
+
+## Build
+
+Quarto 1.4 or later (written with 1.7.32). No LaTeX needed.
+
+```bash
+quarto render report/final_report.qmd
+python report/check_numbers.py
+```
+
+## Where the numbers come from
+
+"Script" means `check_numbers.py` checks at least the headline values in that row.
+The rest were copied by hand from the named file.
+
+| Report section | Source | Script |
+|---|---|---|
+| Method: definitions, proofs | `docs/proofs.md`, `docs/blueprint.md` §2 | no |
+| Method: estimator coverage 200/200 | `docs/pilot-report.md` §5 | no |
+| RQ1 | `results/published/rq1/`, `docs/rq1-planted.md`, `docs/rq1-preregistration.md` | yes |
+| RQ2 early gain (pilot) | `docs/pilot-report.md` §4 | no |
+| RQ2 time to cross | `docs/rq2/tables/`, `docs/rq2-time-to-cross.md` (the fitted slope −0.844 is from the doc) | yes |
+| RQ3 tabular | `docs/rq3/tables/`, `results/published/rq3_phase1/`, `docs/rq3-phase1.md` | yes |
+| RQ3 sequence task | `results/published/experiment_main/`, `docs/report.md`, `docs/gate2.md` (16,000 samples per prompt follows from the design) | yes |
+| RQ4 | `docs/rq4/`, `docs/rq4-passk.md` (SRR/NDR settings: DECISIONS RQ4-5, not ratified) | yes |
+| Language model | `results/published/lm_main/report/`, `docs/report_lm.md`, `docs/preregistration_lm.md` | yes (L1 per-seed ranges: no) |
+| Tail-probability remark | `results/published/lm_main/tail/answer.md` | no |
+| Limitations | `docs/DECISIONS.md` (F-2, H47, RQ3P1-1, RQ3P1-2) | no |
+
+## Citations
+
+Checked on 2026-12-03 against the arXiv abstract pages (Williams 1992 against Crossref).
+Most were checked at abstract level only. The leave-one-out estimator was confirmed in
+Section 2.3 of Ahmadian et al. The support-retention and net-discovery definitions rest on
+`docs/notes/invisible-leash-scores.md` (arXiv v4), which still awaits a person's sign-off.
+
+## Before submitting
+
+- Authors are listed as on the presentation title slide. Confirm names and order.
+- Confirm any course rule on disclosing coding-agent help; the Method section mentions it.
+- `docs/DECISIONS.md` RQ4-5 (SRR/NDR settings) is unratified.
