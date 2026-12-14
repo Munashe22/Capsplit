@@ -140,6 +140,9 @@ REQUIRED_GROUPS = ("all", "hard_train", "hard_heldout")
 
 def check_applicable(exp: Experiment) -> None:
     """The plan is specific to configs/main.json; refuse to produce verdicts for anything else."""
+    if exp.missing:  # a missing seed would silently shrink the intervals and count as failing in H1(a)
+        raise ValueError(f"{len(exp.missing)} metrics file(s) missing, so the pre-registered seeds are incomplete: "
+                         + ", ".join(exp.missing[:3]))
     problems = []
     arms = {a for a, _ in exp.arms}
     if missing := [a for a in REQUIRED_ARMS if a not in arms]:

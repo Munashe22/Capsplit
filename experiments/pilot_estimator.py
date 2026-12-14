@@ -5,7 +5,7 @@ Run: python experiments/pilot_estimator.py
 import time
 
 import numpy as np
-from phase1_rq1 import WORLD, lg, trap
+from reference_world import WORLD, lg, trap
 
 from capsplit.engine import trajectory_probs
 from capsplit.estimator import chernoff_size, estimate_split, exact_means, hoeffding_size, within_bound

@@ -6,8 +6,8 @@ import argparse
 import time
 
 import numpy as np
-from phase1_rq1 import WORLD as TRAP_WORLD
-from phase1_rq1 import trap
+from reference_world import WORLD as TRAP_WORLD
+from reference_world import trap
 
 from capsplit.engine import solution_probs, table_success_prob, trajectory_probs
 from capsplit.evaluate import evaluate

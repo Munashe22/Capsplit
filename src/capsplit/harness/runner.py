@@ -78,7 +78,7 @@ from typing import Any
 import numpy as np
 import torch
 
-from capsplit.runlog import run_dir
+from capsplit.runlog import _git, run_dir
 
 from .config import Arm, Component, ExperimentConfig, load_config, measure_spec
 from .interfaces import Policy, Task
@@ -242,6 +242,11 @@ def run_unit(config: ExperimentConfig, out_root: str, combo_index: int, seed: in
         if complete and not force:
             _log(f"skip {combo} arm={arm.name} seed={seed}: metrics exist")
             continue
+        # The manifest is written once per cell, so a resume under newer code would misreport the commit.
+        recorded, head = json.loads((directory / "manifest.json").read_text()).get("commit"), _git("rev-parse", "HEAD")
+        if not force and recorded and head and recorded != head:
+            _log(f"warning: {directory.name}/manifest.json records commit {recorded[:7]} but HEAD is {head[:7]}, "
+                 f"so seed {seed} of arm {arm.name} comes from different code; use --force for one commit per cell")
         pending.append((arm, directory, files))
     if not pending:
         return _list_training(exp_dir, entries, seed)
@@ -332,8 +337,6 @@ def run_experiment(
         config = load_config(config)
     out = str(out_root)
     exp_dir = Path(out) / config.name
-    from capsplit.runlog import _git
-
     if _git("rev-parse", "HEAD") is None:
         _log("warning: not inside a git checkout, so manifests will record commit = null; run from the repo")
     exp_dir.mkdir(parents=True, exist_ok=True)
