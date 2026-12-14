@@ -38,6 +38,8 @@ As of 2026-12-15. The final report is not written yet.
 
 - **Proofs.** [docs/proofs.md](docs/proofs.md) is frozen at tag `proofs-frozen`. A teammate
   re-derived sections 1 to 6; section 7 (time to cross) was checked and signed off by Bilal.
+- **RQ1, planted ground truth.** Pre-registered (tag `rq1-frozen`) and run on three grid sizes;
+  results in [docs/rq1-planted.md](docs/rq1-planted.md).
 - **RQ2, time to cross.** Pre-registered and run; results in
   [docs/rq2-time-to-cross.md](docs/rq2-time-to-cross.md).
 - **RQ3, Phase 2 (sequence task).** Pre-registered and run with the experiment harness
@@ -62,9 +64,6 @@ As of 2026-12-15. The final report is not written yet.
 
 **Still to do**
 
-- **RQ1 final sweep** (Muhammad, [#9](https://github.com/pinktownscavenger/capsplit/issues/9)).
-  Only the pilot run exists ([docs/pilot-report.md](docs/pilot-report.md)).
-  `experiments/pilot_rq1.py` must record the H12 label as well as D2 first (review finding M1).
 - **RQ2 training dynamics across algorithms** (exact PG, REINFORCE, Q-learning) and the
   4×4 and 6×6 worlds. Not run; RQ3 Phase 1 covers one algorithm (RLOO) on one size.
 - **The final report**, covering RQ1 to RQ4.
@@ -139,7 +138,7 @@ The run commands are in [docs/rq2-time-to-cross.md](docs/rq2-time-to-cross.md) a
 
 | Study | Pre-registration | Results | Tables, figures, verdicts | Rerun |
 |---|---|---|---|---|
-| RQ1, planted cases | None (plan in [blueprint.md](docs/blueprint.md)) | Pilot only: [pilot-report.md](docs/pilot-report.md) | `results/` (not published yet) | `python experiments/pilot_rq1.py` |
+| RQ1, planted cases | [rq1-preregistration.md](docs/rq1-preregistration.md) | [rq1-planted.md](docs/rq1-planted.md) | `results/published/rq1/` | Results doc §7 |
 | RQ2, time to cross | [rq2-preregistration.md](docs/rq2-preregistration.md) | [rq2-time-to-cross.md](docs/rq2-time-to-cross.md) | `docs/rq2/` | Results doc §7 |
 | RQ3 Phase 1, tabular grid world | [rq3-phase1-preregistration.md](docs/rq3-phase1-preregistration.md) | [rq3-phase1.md](docs/rq3-phase1.md) | `docs/rq3/`; saved policies in `results/published/rq3_phase1/` | Results doc §8 |
 | RQ3 Phase 2, sequence task | [preregistration.md](docs/preregistration.md) | [report.md](docs/report.md) | `results/published/experiment_main/` | Results doc §8 |
@@ -180,7 +179,8 @@ publish under `results/published/`. Figures are rebuilt in place by `scripts/mak
 | `src/capsplit/harness/` | Plug-in experiment harness: tasks, policies, trainers, backends, runner, report |
 | `src/capsplit/harness/lm/` | The language-model experiment, with its own CLI (`python -m capsplit.harness.lm`) |
 | `configs/` | Harness experiment configs (`main.json` is the RQ3 Phase 2 run, `rq4_grid.json` the RQ4 Phase 1 sweep) |
-| `experiments/pilot_rq1.py` | RQ1 driver: H12 and D2 labels for the frozen planted cases |
+| `experiments/rq1_sweep.py` | RQ1 final planted sweep (`run`, `report`) |
+| `experiments/pilot_rq1.py` | H12 and D2 labels for one planted trial, used by `rq1_sweep.py` |
 | `experiments/rq2_time_to_cross.py` | RQ2 runs (`arm-a`, `robust`, `arm-b`, `sampled`) and `report` |
 | `experiments/rq3_phase1.py` | RQ3 Phase 1 config generator, analysis and verdicts |
 | `experiments/rq4_passk.py` | RQ4: score the pass@k rule against the 2×2 label |
