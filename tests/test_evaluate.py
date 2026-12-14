@@ -1,7 +1,7 @@
 """The Report and 2x2 label, on reference values from the pilot blueprint."""
 import numpy as np
-import phase1_rq1 as rq1
 import pytest
+import reference_world as ref
 
 import capsplit.evaluate as evaluate_module
 from capsplit import split
@@ -15,17 +15,17 @@ N = 20
 
 @pytest.fixture(scope="module")
 def world():
-    table, states = compile_grid(rq1.WORLD)
+    table, states = compile_grid(ref.WORLD)
     bases = {
-        "easy": logits_to_array(states, rq1.lg(2.5, 2.0, 0.0)),
-        "weak": logits_to_array(states, rq1.lg(1.0, 0.0, 0.0)),
-        "trap": logits_to_array(states, rq1.trap(3.2, 3.2, 0.0)),
+        "easy": logits_to_array(states, ref.lg(2.5, 2.0, 0.0)),
+        "weak": logits_to_array(states, ref.lg(1.0, 0.0, 0.0)),
+        "trap": logits_to_array(states, ref.trap(3.2, 3.2, 0.0)),
     }
     return table, states, bases
 
 
 def trained(table, states, bonuses):
-    return trajectory_probs(table, logits_to_array(states, rq1.lg(*bonuses)))
+    return trajectory_probs(table, logits_to_array(states, ref.lg(*bonuses)))
 
 
 CASES = [
@@ -59,9 +59,9 @@ def test_reference_cases(world, base, pi1, delta_j, delta_cap, j_gap, label):
 
 def test_matches_existing_split_on_paths(world):
     table, states, bases = world
-    q0 = enumerate_paths(rq1.WORLD, rq1.trap(3.2, 3.2, 0.0))
-    q1 = enumerate_paths(rq1.WORLD, rq1.lg(3.2, 3.2, 4.0))
-    correct = [s for s in q0 if s[-1] == rq1.WORLD.goal]
+    q0 = enumerate_paths(ref.WORLD, ref.trap(3.2, 3.2, 0.0))
+    q1 = enumerate_paths(ref.WORLD, ref.lg(3.2, 3.2, 4.0))
+    correct = [s for s in q0 if s[-1] == ref.WORLD.goal]
     old = split(q0, q1, correct, N)
     report = evaluate(table, bases["trap"], trained(table, states, (3.2, 3.2, 4.0)), N)
     assert report.delta_rel == pytest.approx(old["delta_rel"], abs=1e-12)
@@ -106,8 +106,8 @@ def test_not_saturated_on_low_budget(world):
 def test_crossed_lists_solutions_that_reach_the_line(world):
     table, _, bases = world
     report = evaluate(table, bases["weak"], trajectory_probs(table, bases["weak"], 3.0), N)
-    assert tuple(rq1.R_COMMON) in report.crossed
-    q0, q1 = report.crossed[tuple(rq1.R_COMMON)]
+    assert tuple(ref.R_COMMON) in report.crossed
+    q0, q1 = report.crossed[tuple(ref.R_COMMON)]
     assert q0 < 1 / N <= q1
 
 
@@ -145,7 +145,7 @@ def test_no_solutions_labels_without_crashing():
 
 def test_extreme_trained_policy(world):
     table, states, bases = world
-    logits = logits_to_array(states, rq1.lg(3.2, 3.2, 4.0)) * 1000
+    logits = logits_to_array(states, ref.lg(3.2, 3.2, 4.0)) * 1000
     report = evaluate(table, bases["trap"], trajectory_probs(table, logits), N)
     assert np.isfinite([report.delta_cap, report.excess, report.j_gap]).all()
 

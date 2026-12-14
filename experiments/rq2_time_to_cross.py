@@ -17,9 +17,9 @@ import sys
 import time
 
 import numpy as np
-from phase1_rq1 import R_COMMON, R_RARE
-from phase1_rq1 import WORLD as PHASE1_WORLD
 from pilot_rq2 import COMPETING_WORLD, ISOLATED_WALLS, ROUTE_A, ROUTE_B
+from reference_world import R_COMMON, R_RARE
+from reference_world import WORLD as PHASE1_WORLD
 
 from capsplit.crossing import crossing_step, integral_time, loglog_slopes, scalar_isolated_trace
 from capsplit.runlog import load_seeds, run_dir, save_seed

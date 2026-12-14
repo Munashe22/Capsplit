@@ -1,7 +1,7 @@
 """Tempering families and the re-tempering frontier, on the reference 4x4 trap base."""
 import numpy as np
-import phase1_rq1 as rq1
 import pytest
+import reference_world as ref
 
 from capsplit import sequence_temper
 from capsplit.engine import table_success_prob, trajectory_probs
@@ -11,8 +11,8 @@ from capsplit.worlds import compile_grid, enumerate_actions, logits_to_array
 
 @pytest.fixture(scope="module")
 def setup():
-    table, states = compile_grid(rq1.WORLD)
-    return table, logits_to_array(states, rq1.trap(3.2, 3.2, 0.0)), logits_to_array(states, rq1.lg(2.5, 2.0, 0.0))
+    table, states = compile_grid(ref.WORLD)
+    return table, logits_to_array(states, ref.trap(3.2, 3.2, 0.0)), logits_to_array(states, ref.lg(2.5, 2.0, 0.0))
 
 
 @pytest.mark.parametrize(
@@ -28,7 +28,7 @@ def test_family_values(setup, beta, sequence_j, per_step_j):
 def test_sequence_family_tempers_trajectories_not_paths(setup):
     # Blueprint D1: agrees with brute-force tempering over action sequences.
     table, trap, _ = setup
-    brute = sequence_temper(enumerate_actions(rq1.WORLD, rq1.trap(3.2, 3.2, 0.0)), 2.0)
+    brute = sequence_temper(enumerate_actions(ref.WORLD, ref.trap(3.2, 3.2, 0.0)), 2.0)
     assert np.sort(sequence_probs(table, trap, 2.0)) == pytest.approx(np.sort(list(brute.values())))
 
 
