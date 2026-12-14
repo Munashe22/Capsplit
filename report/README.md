@@ -4,7 +4,7 @@
 |---|---|
 | `final_report.qmd` | Source (Quarto, Typst PDF) |
 | `references.bib` | BibTeX entries |
-| `final_report.pdf` | Rendered report, 6 pages |
+| `final_report.pdf` | Rendered report, 7 pages |
 | `figures/` | Copies of `docs/rq2/figures/arm_a_loglog.png` and `docs/rq4/figures/disagreement_examples.png` |
 | `check_numbers.py` | Recomputes many of the report's numbers from committed result files |
 
@@ -25,6 +25,7 @@ The rest were copied by hand from the named file.
 | Report section | Source | Script |
 |---|---|---|
 | Method: definitions, proofs | `docs/proofs.md`, `docs/blueprint.md` §2 | no |
+| Method: grid worlds | `docs/blueprint.md` §2.1, `docs/rq2-time-to-cross-design.md`, `docs/rq3-phase1.md` §1, `docs/rq4-passk-design.md` §5.2 | no |
 | Method: estimator coverage 200/200 | `docs/pilot-report.md` §5 | no |
 | RQ1 | `results/published/rq1/`, `docs/rq1-planted.md`, `docs/rq1-preregistration.md` | yes |
 | RQ2 early gain (pilot) | `docs/pilot-report.md` §4 | no |
