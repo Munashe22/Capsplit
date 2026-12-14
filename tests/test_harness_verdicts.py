@@ -51,3 +51,19 @@ def test_verdicts_refuse_an_experiment_the_plan_does_not_cover(tmp_path):
     result = subprocess.run([sys.executable, "-m", "capsplit.harness", "verdicts", str(exp)],
                             capture_output=True, text=True, env=env)
     assert result.returncode == 2 and "does not apply" in result.stderr
+
+
+def test_verdicts_refuse_an_experiment_with_a_missing_run(tmp_path):
+    import json
+
+    import pytest
+
+    from capsplit.harness.report import load_experiment
+    from capsplit.harness.runner import run_experiment
+    from capsplit.harness.verdicts import compute
+
+    exp = run_experiment("configs/dummy.json", out_root=tmp_path)
+    run = json.loads((exp / "index.json").read_text())["runs"][0]
+    (exp / run["files"]["metrics"]).unlink()
+    with pytest.raises(ValueError, match="metrics file"):
+        compute(load_experiment(exp))
