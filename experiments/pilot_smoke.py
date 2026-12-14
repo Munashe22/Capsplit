@@ -4,7 +4,7 @@ Run: python experiments/pilot_smoke.py
 """
 from dataclasses import asdict
 
-from phase1_rq1 import WORLD, lg, trap
+from reference_world import WORLD, lg, trap
 
 from capsplit.engine import trajectory_probs
 from capsplit.evaluate import evaluate

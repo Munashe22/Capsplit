@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from phase1_rq1 import WORLD, lg
+from reference_world import WORLD, lg
 
 from capsplit.engine import trajectory_probs
 from capsplit.estimator import (

@@ -32,7 +32,7 @@ is known.
 
 ## Status
 
-As of 2026-11-30. The final report is not written yet.
+As of 2026-12-15. The final report is not written yet.
 
 **Done**
 
@@ -73,15 +73,28 @@ The pilot report is kept as the record of the pilot and is not updated.
 ## Setup
 
 Requires Python 3.10 or later. The `deep` extra adds `torch`, which the sequence task
-training and the pilot runner need.
+and the harness need; `viz` adds `matplotlib` for figures.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -e ".[dev,deep]"
-pytest
-python experiments/run_pilot.py --quick    # about 2 minutes; drop --quick for every trial
+pip install -e ".[dev,deep,viz]"
+pytest                         # about 3 minutes
+scripts/make_figures.sh        # about 1 minute: rebuilds every report figure and checks it (see "Figures")
 ```
+
+To rerun an experiment from scratch, use the commands in its results doc. For RQ3 Phase 2
+([docs/report.md](docs/report.md) §8; about 6.5 hours with 6 workers):
+
+```bash
+python -m capsplit.harness run configs/main.json --out results --workers 6
+python -m capsplit.harness report results/main
+python -m capsplit.harness verdicts results/main
+```
+
+The other studies' rerun commands are listed under [Where to find each result](#where-to-find-each-result).
+`python experiments/run_pilot.py --quick` reruns the pilot only. It is kept as the record of
+[docs/pilot-report.md](docs/pilot-report.md) and is superseded by the commands above.
 
 Raw runs go under `results/`, which is git-ignored. Outputs the docs cite are
 copied to the tracked `results/published/`.
@@ -121,11 +134,37 @@ Two tables can only be written from raw runs:
 The run commands are in [docs/rq2-time-to-cross.md](docs/rq2-time-to-cross.md) and
 [docs/rq4-passk.md](docs/rq4-passk.md).
 
-## Layout
+## Where to find each result
+
+| Study | Pre-registration | Results | Tables, figures, verdicts | Rerun |
+|---|---|---|---|---|
+| RQ1, planted cases | [rq1-preregistration.md](docs/rq1-preregistration.md) | [rq1-planted.md](docs/rq1-planted.md) | `results/published/rq1/` | Results doc §7 |
+| RQ2, time to cross | [rq2-preregistration.md](docs/rq2-preregistration.md) | [rq2-time-to-cross.md](docs/rq2-time-to-cross.md) | `docs/rq2/` | Results doc §7 |
+| RQ3 Phase 1, tabular grid world | [rq3-phase1-preregistration.md](docs/rq3-phase1-preregistration.md) | [rq3-phase1.md](docs/rq3-phase1.md) | `docs/rq3/`; saved policies in `results/published/rq3_phase1/` | Results doc §8 |
+| RQ3 Phase 2, sequence task | [preregistration.md](docs/preregistration.md) | [report.md](docs/report.md) | `results/published/experiment_main/` | Results doc §8 |
+| RQ3 Phase 2 addenda: budget curve, discovery | [prediction_discovery.md](docs/prediction_discovery.md) | [harness.md](docs/harness.md) §8–9 | `results/published/budget_curve_main/`, `results/published/seedstudy/` (the pre-registration's `docs/seedstudy/` paths moved here) | [harness.md](docs/harness.md) §8–9 |
+| RQ4, pass@k misdiagnosis | [rq4-preregistration.md](docs/rq4-preregistration.md) | [rq4-passk.md](docs/rq4-passk.md) | `docs/rq4/` | Results doc §6 |
+| Language model | [preregistration_lm.md](docs/preregistration_lm.md) | [report_lm.md](docs/report_lm.md) | `results/published/lm_main/` | [RUNBOOK.md](docs/RUNBOOK.md) |
+
+Studies that finished before the move to `results/published/` keep their outputs in `docs/`; later ones
+publish under `results/published/`. Figures are rebuilt in place by `scripts/make_figures.sh`.
+
+**Background:** [project-plan.pdf](docs/project-plan.pdf) (definitions and hypotheses),
+[blueprint.md](docs/blueprint.md) (technical design), [proofs.md](docs/proofs.md) (re-derived in
+[notes/proofs-rederivation.md](docs/notes/proofs-rederivation.md)), [explainer.md](docs/explainer.md)
+(plain-language introduction), [DECISIONS.md](docs/DECISIONS.md) (every design decision with its reason),
+[harness.md](docs/harness.md) (developer guide).
+
+**Working documents** (kept as the record; superseded by the docs above): `*-design.md` and
+`*-plan.md` per study, [pilot-blueprint.md](docs/pilot-blueprint.md), [TASKS.md](docs/TASKS.md),
+[gate2.md](docs/gate2.md), [lm_design.md](docs/lm_design.md),
+[base_verification.md](docs/base_verification.md), [slides.md](docs/slides.md) and `docs/notes/`.
+
+## Code layout
 
 | Path | Contents |
 |---|---|
-| `src/capsplit/core.py` | Original split, `E_N`, pass@N and the 2×2 label |
+| `src/capsplit/core.py` | Original dict-based split and pass@N (reference for tests) |
 | `src/capsplit/engine.py` | Compiled trajectory tables and exact probabilities |
 | `src/capsplit/tempering.py` | Sequence tempering and the refined frontier |
 | `src/capsplit/evaluate.py` | `evaluate`, `evaluate_benchmark` and the D2 label |
@@ -138,30 +177,18 @@ The run commands are in [docs/rq2-time-to-cross.md](docs/rq2-time-to-cross.md) a
 | `src/capsplit/runlog.py` | Run directories and manifests |
 | `src/capsplit/crossing.py` | Time to cross, log-log slopes, and the isolated-route scalar model (RQ2) |
 | `src/capsplit/harness/` | Plug-in experiment harness: tasks, policies, trainers, backends, runner, report |
-| `configs/` | Harness experiment configs (`main.json` is the RQ3 Phase 2 run) |
-| `experiments/` | Scripts that reproduce results with fixed configurations |
-| `scripts/make_figures.sh` | Rebuild every report figure from published files and check it against the committed PNG |
-| `experiments/rq2_time_to_cross.py` | RQ2 time-to-cross runs (`arm-a`, `robust`, `arm-b`, `sampled`) and `report` |
-| `tests/` | Unit and regression tests |
-| `docs/project-plan.pdf` | Research plan: definitions, propositions and hypotheses |
-| `docs/blueprint.md` | Technical blueprint: design, schedule and decisions to ratify |
-| `docs/pilot-blueprint.md` | Pilot plan and task specifications |
-| `docs/pilot-report.md` | Pilot results and recommendation |
-| `docs/proofs.md` | Proofs, checked and independently re-derived |
-| `docs/report.md` | RQ3 Phase 2 results (not the final report) |
-| `docs/preregistration.md` | Frozen RQ3 Phase 2 hypotheses and decision rules |
-| `docs/harness.md` | Harness developer guide |
-| `docs/rq2-time-to-cross-design.md` | RQ2 time-to-cross design |
-| `docs/rq2-preregistration.md` | Frozen RQ2 time-to-cross predictions and decision rules |
-| `docs/rq2-time-to-cross.md` | RQ2 time-to-cross results |
-| `experiments/rq4_passk.py` | RQ4: score the pass@k rule against the 2×2 label (`labels`, `score`, `srr-ndr`, `srr-ndr-report`, `repro`) |
-| `configs/rq4_grid.json` | RQ4 Phase 1 grid sweep with the shared tabular policy (`tabular_grid_shared`) |
-| `docs/rq4-passk-design.md` | RQ4 design |
-| `docs/rq4-preregistration.md` | Frozen RQ4 rule settings and decision rules |
-| `docs/rq4-passk.md` | RQ4 results |
+| `src/capsplit/harness/lm/` | The language-model experiment, with its own CLI (`python -m capsplit.harness.lm`) |
+| `configs/` | Harness experiment configs (`main.json` is the RQ3 Phase 2 run, `rq4_grid.json` the RQ4 Phase 1 sweep) |
 | `experiments/rq1_sweep.py` | RQ1 final planted sweep (`run`, `report`) |
-| `docs/rq1-preregistration.md` | Frozen RQ1 predictions and decision rules |
-| `docs/rq1-planted.md` | RQ1 results |
+| `experiments/pilot_rq1.py` | H12 and D2 labels for one planted trial, used by `rq1_sweep.py` |
+| `experiments/rq2_time_to_cross.py` | RQ2 runs (`arm-a`, `robust`, `arm-b`, `sampled`) and `report` |
+| `experiments/rq3_phase1.py` | RQ3 Phase 1 config generator, analysis and verdicts |
+| `experiments/rq4_passk.py` | RQ4: score the pass@k rule against the 2×2 label |
+| `experiments/reference_world.py` | The shared 4×4 world and its bases, used by RQ2, the pilot and the tests |
+| `experiments/pilot_*.py`, `run_pilot.py` | The pilot, kept as the record of [pilot-report.md](docs/pilot-report.md) |
+| `scripts/make_figures.sh` | Rebuild every report figure from published files and check it against the committed PNG |
+| `scripts/` (other) | Language-model publishing and independent re-derivation checks |
+| `tests/` | Unit and regression tests (`tests/lm/` needs the `lm` extra) |
 
 ## Workflow
 

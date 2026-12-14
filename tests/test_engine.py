@@ -1,7 +1,7 @@
 """Exact engine: compiled trajectory tables, checked against the pure-Python enumerator."""
 import numpy as np
-import phase1_rq1 as rq1
 import pytest
+import reference_world as ref
 
 from capsplit.engine import (
     log_policy,
@@ -25,7 +25,7 @@ def open_world(n):
 
 @pytest.fixture(scope="module")
 def compiled():
-    return compile_grid(rq1.WORLD)
+    return compile_grid(ref.WORLD)
 
 
 def test_table_shape(compiled):
@@ -45,8 +45,8 @@ def test_index_and_ids_are_int32(compiled):
 
 def test_matches_oracle(compiled):
     table, states = compiled
-    trap = rq1.trap(3.2, 3.2, 0.0)
-    oracle = enumerate_paths(rq1.WORLD, trap, 2.0)
+    trap = ref.trap(3.2, 3.2, 0.0)
+    oracle = enumerate_paths(ref.WORLD, trap, 2.0)
     q = solution_probs(table, trajectory_probs(table, logits_to_array(states, trap), 2.0))
     assert max(abs(oracle[s] - q[i]) for i, s in enumerate(table.solutions)) < 1e-12
 
@@ -90,7 +90,7 @@ def test_early_termination_is_padded():
 
 def test_extreme_logits_stable(compiled):
     table, states = compiled
-    logits = logits_to_array(states, rq1.trap(3.2, 3.2, 0.0)) * 1000
+    logits = logits_to_array(states, ref.trap(3.2, 3.2, 0.0)) * 1000
     probs = trajectory_probs(table, logits)
     assert np.isfinite(probs).all()
     assert probs.sum() == pytest.approx(1.0, abs=1e-9)
@@ -98,7 +98,7 @@ def test_extreme_logits_stable(compiled):
 
 def test_float32_logits_are_exact(compiled):
     table, states = compiled
-    logits = logits_to_array(states, rq1.trap(3.2, 3.2, 0.0)).astype(np.float32)
+    logits = logits_to_array(states, ref.trap(3.2, 3.2, 0.0)).astype(np.float32)
     assert trajectory_probs(table, logits).sum() == pytest.approx(1.0, abs=1e-12)
 
 

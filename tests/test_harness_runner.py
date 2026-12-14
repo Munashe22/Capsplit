@@ -193,6 +193,21 @@ def test_rerun_skips_existing_runs_and_force_reruns(tmp_path):
     assert all(p.stat().st_mtime_ns != before[p] for p in metrics[1:])
 
 
+def test_resume_under_another_commit_warns(tmp_path, capsys):
+    from capsplit.runlog import _git
+
+    if _git("rev-parse", "HEAD") is None:
+        pytest.skip("not inside a git checkout")
+    config = load_config(DUMMY)
+    exp = run_experiment(config, out_root=tmp_path)
+    run = json.loads((exp / "index.json").read_text())["runs"][0]
+    manifest = exp / run["files"]["manifest"]
+    manifest.write_text(json.dumps({**json.loads(manifest.read_text()), "commit": "0" * 40}))
+    (exp / run["files"]["metrics"]).unlink()
+    capsys.readouterr()
+    run_experiment(config, out_root=tmp_path)
+    assert "records commit 0000000" in capsys.readouterr().err
+
 def test_save_policies_final_and_none(tmp_path):
     data = copy.deepcopy(_dummy())
     data["seeds"] = [0]

@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from capsplit import excess_score, label_2x2, pass_at_n, sequence_temper, split
+from capsplit import pass_at_n, sequence_temper, split
 from capsplit.core import success_prob
 
 
@@ -48,22 +48,3 @@ def test_proposition_2_sequence_level_bound(beta):
     qb = sequence_temper(q0, beta)
     for s, p in q0.items():
         assert qb[s] / p <= (p * t) ** (beta - 1) + 1e-12
-
-
-def test_pure_sharpening_label():
-    q0 = {"a": 0.2, "b": 0.8}
-    q1 = sequence_temper(q0, 3.0)
-    n = 10
-    s = split(q0, q1, {"a"}, n)
-    e = excess_score(q0, q1, {"a"}, n, betas=[0.25, 0.5, 1, 2, 3, 4, 8])
-    assert label_2x2(s["delta_cap"], e) == "pure_sharpening"
-
-
-def test_capability_label():
-    q0 = {"a": 0.5, "rare": 0.0001, "x": 0.4999}
-    q1 = {"a": 0.3, "rare": 0.6, "x": 0.1}
-    n = 2  # small budget: at large N both pass@N values saturate at 1.0 and E_N = 0
-    s = split(q0, q1, {"a", "rare"}, n)
-    e = excess_score(q0, q1, {"a", "rare"}, n, betas=[0.01, 0.25, 0.5, 1, 2, 4, 8])
-    assert s["delta_cap"] > 0 and e > 0
-    assert label_2x2(s["delta_cap"], e) == "capability"
