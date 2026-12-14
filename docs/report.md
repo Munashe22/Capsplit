@@ -212,7 +212,7 @@ Values are the seed mean [95% bootstrap interval over 10 seeds], at N = 64, c = 
 
 On hard prompts Δrel is exactly 0 for every arm, because by design no hard solution is reachable under the base. On easy prompts Δcap is exactly 0, because every easy solution is reachable. So on hard prompts *all* change counts as capability, and on easy prompts all change is reliability.
 
-![Seed-mean Δcap on hard held-out prompts, per arm and k](experiment_main/figures/main_grid.png)
+![Seed-mean Δcap on hard held-out prompts, per arm and k](../results/published/experiment_main/figures/main_grid.png)
 
 *Figure 1. Δcap on held-out hard prompts. Every cell is within about ±0.011 of zero; the colour scale makes small effects look large.*
 
@@ -225,7 +225,7 @@ On hard prompts Δrel is exactly 0 for every arm, because by design no hard solu
 - **What it implies.** Measured at N = 64, this looks like capability; measured at the training budget, it would look like reliability.
 - **The per-run evidence.** In seed 0 at k = 0, 21 of the 24 hard-train prompts end with Δcap above 0.98, and the other 3 are slightly negative (`results/main/07feaf655290/seed-0.metrics.json`, `extra.delta_cap`). The training curves (Figure 2, middle row) show hard-train Δcap rising from about update 50, after Δrel has already levelled off.
 
-![Training curves for rloo](experiment_main/figures/training_01_rloo.png)
+![Training curves for rloo](../results/published/experiment_main/figures/training_01_rloo.png)
 
 *Figure 2. `rloo`, N = 64, c = 1: Δrel (blue) and Δcap (orange) over updates. Rows are all prompts, hard train and hard held-out; columns are k = 0, 2, 4. Bands show min–max over seeds.*
 
@@ -251,7 +251,7 @@ On hard prompts Δrel is exactly 0 for every arm, because by design no hard solu
 
 A related negative result: post-training lowers J on **held-out easy** prompts for every arm. At k = 0 the base scores +0.2745, against `rloo` +0.1861, `grpo` +0.1285 and `sft` +0.0745 (`main.csv`, easy_heldout j1). Gains on easy-train prompts did not carry over to easy prompts the policy did not train on.
 
-![Training curves for sft](experiment_main/figures/training_04_sft.png)
+![Training curves for sft](../results/published/experiment_main/figures/training_04_sft.png)
 
 *Figure 4. `sft`: hard-train Δcap rises to about 0.99 within 200 updates; overall Δrel goes negative (easy prompts lost); hard held-out stays within ±0.01 on average.*
 
@@ -265,7 +265,7 @@ A related negative result: post-training lowers J on **held-out easy** prompts f
   - The rest are majority labels on hard held-out cells that sit near ties (`sensitivity_flips.csv`).
   - None of these flips changes an H1–H4 verdict.
 
-![Trained pass@N vs best tempered base](experiment_main/figures/frontier.png)
+![Trained pass@N vs best tempered base](../results/published/experiment_main/figures/frontier.png)
 
 *Figure 3. Trained pass@64 against the best tempered base's pass@64, per group. Points above the diagonal beat every tempered base. Hard-train points clear it by a wide margin; hard held-out points all fall well below it.*
 
