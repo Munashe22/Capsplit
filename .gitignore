@@ -9,5 +9,8 @@ results/*
 !results/published/
 *.pt
 .DS_Store
-# RQ3 Phase 1 saved policies are the source for re-deriving its verdicts (docs/rq3-phase1.md §6).
+# RQ3 Phase 1 saved policies are the source for re-deriving its verdicts (docs/results/rq3-phase1.md §6).
 !results/published/rq3_phase1/**/*.pt
+# The supplement is submitted with the paper and kept locally.
+report/supplement.*
+.ruff_cache/

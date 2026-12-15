@@ -1,4 +1,4 @@
-"""Tests for RQ3 Phase 1 (docs/rq3-phase1-design.md, docs/rq3-phase1-plan.md)."""
+"""Tests for RQ3 Phase 1 (docs/design/rq3-phase1.md)."""
 from __future__ import annotations
 
 import pytest

@@ -1,0 +1,159 @@
+---
+title: "Learned Improvement or Pre-Existing Capability? Splitting Post-Training Gains into Reliability and Capability"
+author: "Bilal Malik, Sazan Khalid, Munashe, Mohammad Yassin"
+date: "2026-12-15"
+subtitle: "DSAN 6650 final project report"
+abstract: |
+  A trained policy can beat its starting policy by producing more often what it already produced sometimes (reliability) or by reaching what it effectively could not (capability). We define an exact additive split of the gain in success probability at a sampling budget $N$ and pair it with a comparison against re-tempered copies of the base policy. On planted grid-world cases the labels recovered all 624 expected answers, though this confirms cases we had already seen. In small worlds measured exactly, the time for a rare route to become reachable grew close to inversely with its base probability, and teacher data made such a route lastingly reachable where plain RL did not. In a sequence task with shared parameters, large capability gains on trained prompts barely transferred to held-out prompts. A pass@$k$ decision rule agreed with our label on 98.6% of one set of runs and 55.0% of another. A small language-model experiment failed its null check, and its held-out test was inconclusive.
+format:
+  typst:
+    papersize: us-letter
+    margin:
+      x: 2.2cm
+      y: 2.2cm
+    fontsize: 10pt
+    number-sections: true
+    include-in-header:
+      text: |
+        #show table: set text(size: 8.5pt)
+        #set table(inset: 3.5pt)
+        #show figure.caption: set text(size: 8.5pt)
+        #show bibliography: set text(size: 8.5pt)
+        #show <refs>: set text(size: 8.5pt)
+bibliography: references.bib
+citeproc: true
+link-citations: true
+---
+
+# Introduction
+
+When a trained policy beats its starting policy, the gain can come from two places. Training may make the policy produce more often something it already produced now and then, or it may let the policy reach something it essentially never produced. We call the first reliability and the second capability. Mean return, success rate and pass@$k$ can rise in both cases, so none of them can tell the two apart.
+
+We define a split of the gain that can, at a stated sampling budget, and test it in settings small enough to compute every probability exactly. We ask four questions. **RQ1:** do the split and its labels recover planted ground truth? **RQ2:** what does on-policy training change, and how long does a rare solution take to become reachable? **RQ3:** which interventions create capability gain? **RQ4:** how often does a pass@$k$ rule misdiagnose a run? We then try a sampled version on a small language model. Details and secondary analyses are in the supplemental material, cited here by section as S1 to S10.
+
+# Related work
+
+Whether reinforcement learning with verifiable rewards (RLVR) adds capability is debated. @yue2025 report that base models reach higher pass@$k$ than RLVR-trained models at large $k$. @wu2025 track which verified solutions are preserved, lost or gained, and find that shrinkage outweighs expansion across their benchmark aggregates. @li2026 separate the answers a default procedure realizes from those a probe can reach, and report that deployed scores often rise while the reachable ceiling stays flat or falls. @zhai2026, on the other hand, report that tool-use RL does enlarge the boundary for multi-step agents.
+
+Splitting gains by reachability is therefore not new. What we add is an additive split of probability mass, a comparison against re-tempered copies of the base policy motivated by sharpened sampling [@karan2025], and tests against planted answers. We make no claim that this settles the question for large language models.
+
+# Method
+
+## Splitting a gain
+
+Every setting is a finite-horizon episodic MDP with deterministic transitions. The state is a grid cell (or a prompt plus the tokens written so far), the action is a move (or the next token), and the only reward is 1 for a verified success, so a policy's expected return $J(\pi)$ is its success probability. Let $q_\pi(s)$ be the probability that policy $\pi$ produces solution $s$, $\pi_0$ the base policy and $\pi_1$ the trained one. At budget $N$ with multiplier $c$ (1 unless stated), the correct solutions split into a reachable set $R_N = \{s : q_{\pi_0}(s) \ge c/N\}$ and the rest, $U_N$. Then
+
+$$J(\pi_1) - J(\pi_0) = \underbrace{\sum_{s \in R_N} (q_{\pi_1}(s) - q_{\pi_0}(s))}_{\Delta_\text{rel}} + \underbrace{\sum_{s \in U_N} (q_{\pi_1}(s) - q_{\pi_0}(s))}_{\Delta_\text{cap}} .$$
+
+The identity is bookkeeping, and either term can be negative. To compare fairly with what sampling the base differently could do, we *temper* $\pi_0$ with exponent $\beta$, either per step or over whole trajectories. For $\beta \ge 1$ the ratio $P_\beta(\tau)/P_{\pi_0}(\tau)$ is at most $(P_{\pi_0}(\tau)/U)^{\beta-1}$, where $U = |A|^{-H}$ per step or $1/T$ for sequences ($T$ trajectories in the support). So sharpening cannot raise a trajectory that sits below $U$. We also prove that an averaged pass@$k$ curve over $P$ prompts, at $k = 1, \ldots, P$, fixes only the multiset of per-prompt success rates, which does not fix the split. Proofs are in the project repository (S2).
+
+Each result gets one of four labels (@tbl-labels). It is *beyond reach* if at least one correct solution unreachable under the base reaches $q_{\pi_1}(s) \ge c/N$, and *beyond temperature* if the trained mean success exceeds that of the best tempered base with one shared $\beta$.
+
+| | Within reach | Beyond reach |
+|:--|:--|:--|
+| **Within temperature** | pure sharpening | compounded sharpening |
+| **Beyond temperature** | reweighting | capability |
+
+: The 2×2 label. {#tbl-labels}
+
+## Worlds and training
+
+Most experiments run in small grid worlds. The agent starts in one cell and has $H$ steps to reach a goal cell. The policy is a softmax over move logits, one logit vector per cell. Base logits are set by hand, so a route's base probability is a dial we can turn to any target. A solution is the loop-erased route to the goal, which means a detour that comes back onto the same path counts as the same solution. RQ3 and RQ4 also use a sequence task with shared parameters, described with its results. In both, every trajectory is enumerated and $q_\pi(s)$ is exact.
+
+Training uses policy gradients [@williams1992]: exact gradient ascent, REINFORCE, REINFORCE with a leave-one-out baseline (RLOO) [@ahmadian2024], and a group-normalised variant in the style of GRPO [@shao2024], here without a KL penalty or active clipping. The main experiments were pre-registered before their final runs, although RQ1's was not blind. S1 lists every prediction with its verdict.
+
+# Results
+
+## RQ1: recovering planted ground truth
+
+We planted 624 cases with known answers in wall-free grids from 4×4 to 6×6. Sharpening cases temper a base whose likely behaviour is already correct. Reweighting and capability cases start from a base that tempering hurts, and move probability onto a route that is reachable (reweighting) or not (capability). All 624 cases received their expected label, and the planted new route crossed $c/N$ in all 156 capability cases. The split identity held to $8.9 \times 10^{-16}$.
+
+This is a confirmation, not a blind test. The pilot had run the same generators and seeds, and we chose the labelling rule knowing those results. Much of the outcome also holds by construction, since a tempered base cannot beat the best tempered base. The labels depend on $c$ as well: the reweighting routes start at $1.2/N$, so at $c = 3$ or $5$ they count as unreachable and are labelled capability. An alternative rule that thresholds the total $\Delta_\text{cap}$ missed 5 cases (S3).
+
+## RQ2: what on-policy training changes
+
+We counted updates until a rare route's success probability reached 0.1 (@fig-cross). On an isolated route exact policy gradient reduces to a one-variable recursion. At learning rate 1 the count rose from 63 updates at $q_0 = 10^{-2}$ to 148,409 at $10^{-6}$, with a fitted log-log slope of $-0.844$ that approaches $-1$ only slowly. The derivation settles this rate, so the fit does not test it. The checks that could fail held up: all 20 bases with random off-route logits had slopes between $-0.855$ and $-0.846$, and a longer horizon gave $-0.874$. Sampled REINFORCE at $q_0 = 10^{-4}$ crossed in all 20 seeds, after a median of about 140,000 episodes.
+
+![Updates for an isolated route to reach success probability 0.1, against its base probability, at three learning rates.](figures/time_to_cross.png){#fig-cross width=50%}
+
+We also predicted that a rare route competing with a more common one would not cross. This was inconclusive. With disjoint routes none crossed at rare-to-common ratios of 0.5 or below, but where the routes shared moves some showed a temporary tenfold rise and then collapsed (S4). In a pilot, early gain was almost all $\Delta_\text{rel}$; the planned comparison across algorithms was not run.
+
+## RQ3: which interventions create capability gain?
+
+**Tabular grid world.** In a 5×5 world with one common route and one rare route, each state has its own parameters. We trained 20 seeds per arm for 400 updates, with the intervention active for the first 200, and asked whether the rare route was still reachable at the end ($q \ge 1/64$). With disjoint routes, plain RLOO and RLOO with a weak entropy bonus kept it reachable in no seed, and a strong bonus in 1 of 20 at each of two rarity levels. Teacher data did so in all 20 at both. The plain RL result is a weak test, because most seeds never sampled the rare route at all. Teacher data's label is compounded sharpening, not capability, because sharpening the base also succeeds, through the common route (S5).
+
+**Sequence task.** Here one recurrent policy, a small GRU, is shared by 72 prompts, so training on some prompts can change the others. For each prompt it writes 5 tokens from a 6-symbol vocabulary, and exactly two of the 7,776 possible sequences are correct. Half the prompts are easy and half are hard, and a third of each type is held out. The pre-trained base can reach the easy prompts at $N = 64$ but no hard solution at any temperature we tried. A level $k \in \{0, 2, 4\}$ sets how many leading tokens of a hard solution follow the easy rule, and so how much of the hard skill can be built from the easy one. We ran 7 training signals and a no-training control at each $k$, with 10 seeds and 1,000 updates each (@tbl-seq).
+
+| Arm | Train $k{=}0$ | $k{=}2$ | $k{=}4$ | Held $k{=}0$ | $k{=}2$ | $k{=}4$ |
+|:--|--:|--:|--:|--:|--:|--:|
+| RLOO | 0.582 | 0.823 | 0.949 | −0.006 | −0.005 | 0.000 |
+| GRPO-style | 0.695 | 0.865 | 0.949 | −0.006 | −0.006 | 0.007 |
+| RLOO + entropy | 0.723 | 0.897 | 0.943 | −0.006 | −0.004 | −0.000 |
+| Supervised (SFT) | 0.989 | 0.988 | 0.989 | −0.004 | −0.003 | 0.011 |
+| Hints, length 1 | 0.925 | 0.952 | 0.986 | −0.006 | −0.004 | 0.006 |
+| Hints, length 3 | 0.739 | 0.952 | 0.990 | −0.006 | −0.005 | 0.002 |
+| SFT then RLOO | 0.988 | 0.989 | 0.990 | −0.005 | −0.003 | 0.007 |
+
+: Mean $\Delta_\text{cap}$ on hard prompts over 10 seeds, on trained and held-out prompts. The no-training control is exactly zero. {#tbl-seq tbl-colwidths="[28,12,12,12,12,12,12]"}
+
+Every signal created capability on the hard prompts it trained on, and none carried it to new ones. We had predicted that RL alone would give near-zero capability at $k = 0$. That was not supported: RLOO gained 0.582 on trained hard prompts. This is not evidence that RL creates capability in general. "Unreachable" is defined at $N = 64$, while RLOO drew about 16,000 samples per training prompt, enough to find rare solutions and reinforce them.
+
+On held-out hard prompts, capability under RLOO rose with shared structure by only $0.0060$ $[0.0040, 0.0081]$ from $k = 0$ to 4, below the 0.02 we set in advance as near zero, so that prediction was not supported either. SFT and hints gave capability on trained hard prompts at every $k$, as predicted, with transfer that was detectable but negligible. Whether SFT followed by RL beats either alone on held-out prompts was inconclusive (S6).
+
+Training also did damage. At $k = 0$, SFT on hard prompts cut success on easy training prompts from 0.274 to 0.030, and following it with RL restored it to 0.911. Also at $k = 0$, every trained arm lowered success on held-out *easy* prompts, from 0.275 to 0.186 for RLOO.
+
+## RQ4: how often does a pass@$k$ rule misdiagnose?
+
+The rule calls a run *sharpening* if the trained mean pass@$k$ falls below the base at any $k \ge 10$, and *capability* if it is never below and somewhere above. We scored it on held-out prompts at the final update, for 210 runs of the sequence task and 60 runs of a grid sweep in which 8 prompts share one policy table. "Agreement" means the rule says capability exactly when our label does (@tbl-passk).
+
+| Runs | Agreement [95% CI] | Capability runs called sharpening |
+|:--|:--:|:--:|
+| Sequence task (210) | 0.986 [0.962, 1.000] | 3 of 3 |
+| Grid sweep (60) | 0.550 [0.383, 0.717] | 12 of 16 |
+
+: Agreement of the pass@$k$ rule with our label. {#tbl-passk tbl-colwidths="[30,35,35]"}
+
+The 0.986 says more about the runs than about the rule. The rule said sharpening for all 210, so it agreed wherever the label was not capability and missed all 3 capability runs (@fig-passk). In the grid sweep, where training helps some prompts and hurts others, it failed both ways, also calling 10 of 15 reweighting runs capability. We tuned the sweep so that every label occurs, so 0.550 is not a natural rate either. S7 gives the remaining breakdown and support scores in the style of @wu2025.
+
+![Three sequence-task runs that the rule calls sharpening and our label calls capability. The trained policy is better at small $k$ and worse at large $k$. The dotted line marks $k = 10$, where the rule starts to look.](figures/rule_misses.png){#fig-passk width=88%}
+
+## A small language-model experiment
+
+As a step beyond exact worlds, we applied a sampled version of the split to Qwen2.5-0.5B-Instruct [@qwen2024] with a LoRA adapter [@hu2021] on 180 generated arithmetic problems (120 train, 60 held out). Three arms were trained for 200 updates with 3 seeds each, beside an untrained control, and measured at $N = 16$. Reachability is estimated here: from 400 base samples per problem, 104 problems were classified reachable, 73 unreachable and 3 ambiguous.
+
+**The pre-registered null check failed.** Scoring a fresh sample of the *base* model as if it were trained should give a gain whose interval contains zero. It gave $-0.0078$ $[-0.0130, -0.0032]$. The measurement therefore reports a small loss where nothing changed, and every result below should be read with that in mind.
+
+| Arm | Gain, all | Gain, train | Gain, held out |
+|:--|:--:|:--:|:--:|
+| RL | 0.094 to 0.098 | 0.118 to 0.127 | 0.040 to 0.046 |
+| SFT | 0.055 to 0.072 | 0.108 to 0.121 | −0.057 to −0.027 |
+| SFT then RL | 0.109 to 0.130 | 0.138 to 0.167 | 0.038 to 0.054 |
+
+: Total gain in success rate, range over 3 seeds. Base success was 0.507; the untrained control ranged from −0.006 to −0.003 on all problems. {#tbl-lm}
+
+All three arms improved overall, although SFT lost ground on held-out problems (@tbl-lm). As predicted, RL gained on unreachable training problems only where training had sampled a correct answer, and SFT lowered success on reachable problems. Whether any arm gained capability on held-out unreachable problems was inconclusive, since the intervals over 26 problems run from about zero to well above 0.02.
+
+Exploratory follow-ups point the same way (S8). The base success rate predicted how often RL would first find a correct answer: 18 discoveries against 20.10 predicted, and none on the 105 pairs of problem and seed where the base never succeeded in 400 samples. This fits the reading that RL's capability gain here is the discovery, by repeated sampling, of answers the base could already produce rarely. With one small model and a failed null check, it is suggestive only.
+
+# Limitations
+
+Every exact result comes from grid worlds or a small recurrent network, and the sequence-task base was built so that hard solutions stay unreachable. Nothing here says how large language models behave. The language-model experiment used one 0.5B model, LoRA only, synthetic arithmetic and 3 seeds, and its null check failed.
+
+The definitions are choices. "Reachable" depends on $N$ and $c$, and training can draw far more than $N$ samples. The temperature comparison looks at success rates, so it cannot tell which solution succeeds. The best tempered base we compute is a lower bound, which means a beyond-temperature label can be a false positive.
+
+We departed from the plan in places. The sequence task used 10 seeds instead of 20, so its intervals are probably too narrow, and its arms are matched on updates and not on samples. S9 lists the rest.
+
+# Conclusion
+
+Success curves alone do not say where a gain came from. For averaged pass@$k$ we proved this, and in practice whether the pass@$k$ rule was right depended mostly on which runs it was shown.
+
+Any claim about capability needs a stated budget. On-policy RL is slow to lift what it rarely samples, yet with about 16,000 samples per prompt it produced gains that count as capability at $N = 64$. Those gains stayed on the training prompts: in the sequence task, capability on held-out prompts was below our near-zero threshold in every arm. The language-model version of that test was inconclusive, and its failed null check shows why such a check should be reported with every sampled estimate.
+
+# Reproducibility and use of coding agents {.unnumbered}
+
+Code, configurations, pre-registrations and published outputs are in the project repository, and S10 says how to rebuild the figures and rerun each study. Coding agents helped us brainstorm and refine the project idea, and they helped write the code. They also drafted the proofs, ran some of the checks, and helped draft, structure and refine this report. We checked many of the results and derived formulas by hand. One derivation, time to cross, was checked step by step only by an agent.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::

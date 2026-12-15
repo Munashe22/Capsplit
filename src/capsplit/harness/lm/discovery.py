@@ -1,8 +1,8 @@
 """Discovery in the LM experiment compared with the waiting-time model (descriptive; prereg "Also reported").
 
-The pre-registration (`docs/preregistration_lm.md`) promises a descriptive comparison of each
+The pre-registration (`docs/preregistration/language-model.md`) promises a descriptive comparison of each
 training problem's first-success update with the no-drift waiting-time model of
-`docs/prediction_discovery.md`: P(no correct sample in the first k draws of a problem) =
+`docs/preregistration/rq3-phase2-discovery.md`: P(no correct sample in the first k draws of a problem) =
 (1 - p)^(G k), where G is the group size (samples per draw) and p the base success rate. With one
 model and 3 seeds this is not a hypothesis test. It was implemented after the results were seen
 (DECISIONS L22); nothing in it feeds a verdict.

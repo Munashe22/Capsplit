@@ -1,10 +1,10 @@
-"""RQ3 Phase 1: tabular interventions in the 5x5, H = 8 grid world (docs/rq3-phase1-design.md).
+"""RQ3 Phase 1: tabular interventions in the 5x5, H = 8 grid world (docs/design/rq3-phase1.md).
 
 Frozen constants live at the top of this file.
 
     python experiments/rq3_phase1.py config                                  # write configs/rq3_grid.json
     python -m capsplit.harness run configs/rq3_grid.json --out results --workers 8
-    python experiments/rq3_phase1.py report --results results/rq3_grid       # docs/rq3/
+    python experiments/rq3_phase1.py report --results results/rq3_grid       # results/published/rq3_phase1/report/
     python experiments/rq3_phase1.py pilot --results <pilot results folder>
 """
 from __future__ import annotations
@@ -488,7 +488,7 @@ def main(argv=None) -> int:
     sub.add_parser("config", help=f"write {CONFIG_PATH}")
     rep = sub.add_parser("report", help="validity checks, verdicts, tables and figures")
     rep.add_argument("--results", required=True)
-    rep.add_argument("--out", default="docs/rq3")
+    rep.add_argument("--out", default="results/published/rq3_phase1/report")
     pil = sub.add_parser("pilot", help="what the pilot may look at (never crossings for the arms under test)")
     pil.add_argument("--results", required=True)
     args = parser.parse_args(argv)

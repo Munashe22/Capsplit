@@ -1,7 +1,7 @@
 """RQ4: how often does the pass@k rule (D10) misdiagnose a run?
 
-Design: docs/rq4-passk-design.md. Plan: docs/rq4-passk-plan.md. Pre-registration:
-docs/rq4-preregistration.md (git tag rq4-frozen).
+Design: docs/design/rq4.md. Pre-registration:
+docs/preregistration/rq4.md (git tag rq4-frozen).
 
 A *unit* is one (run, checkpoint, prompt group) from a harness results folder. Its per-prompt
 success rates J0 and J1 come straight from the metrics records (`extra.j0`, `extra.j1`), and its
@@ -29,7 +29,7 @@ from capsplit.diagnostics import pool_srr_ndr, passk_curve, passk_rule, score_ru
 from capsplit.harness.report import bootstrap_ci
 
 PRIMARY_N, PRIMARY_C = 64, 1.0
-K_LARGE = 10  # frozen before the pilot; re-frozen by docs/rq4-preregistration.md
+K_LARGE = 10  # frozen before the pilot; re-frozen by docs/preregistration/rq4.md
 TOL = 1e-9
 PRIMARY_GROUP = "heldout"
 MIN_CELL_UNITS = 10
@@ -167,7 +167,7 @@ def _tag_is_ancestor() -> bool:
 def require_frozen() -> None:
     """Refuse to score real units unless the pre-registration tag is an ancestor of HEAD."""
     if not _tag_is_ancestor():
-        print(f"error: the tag {FREEZE_TAG} is not an ancestor of HEAD. Freeze docs/rq4-preregistration.md "
+        print(f"error: the tag {FREEZE_TAG} is not an ancestor of HEAD. Freeze docs/preregistration/rq4.md "
               f"and tag it before scoring (use --allow-unfrozen only in tests).", file=sys.stderr)
         raise SystemExit(2)
 
@@ -185,7 +185,7 @@ def phase_ks(results_dir: str | Path) -> tuple:
 
 SENSITIVITY_K_LARGE = (5, 10, 20, 50)
 REPORT_GROUPS = ("heldout", "all", "easy_train", "easy_heldout", "hard_train", "hard_heldout")
-SRR_PENDING = "SRR/NDR pending a person's check of docs/notes/invisible-leash-scores.md."
+SRR_PENDING = "SRR/NDR pending a person's check of docs/verification/invisible-leash-scores.md."
 
 
 def _score_phase(results_dir: str) -> dict:
@@ -337,7 +337,7 @@ _VERDICT_KEY = {"phase2": "Q1", "phase1": "Q2"}  # figure order: Phase 2 first, 
 def figures_from_tables(report_dir: str | Path, fig_dir: str | Path) -> list[Path]:
     """Draw both RQ4 figures from a report folder: verdicts.json, tables/units.csv and tables/unit_j.csv.
 
-    `write_report` writes those files and then calls this, so the published docs/rq4 folder redraws
+    `write_report` writes those files and then calls this, so the published results/published/rq4 folder redraws
     the published figures. Without unit_j.csv (per-prompt J0 and J1 of every primary unit) the
     disagreement figure is skipped.
     """
