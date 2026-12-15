@@ -34,8 +34,8 @@ The rest were copied by hand from the named file.
 | RQ3 sequence task | `results/published/experiment_main/`, `docs/report.md`, `docs/gate2.md` (16,000 samples per prompt follows from the design) | yes |
 | RQ4 | `docs/rq4/`, `docs/rq4-passk.md` (SRR/NDR settings: DECISIONS RQ4-5, not ratified) | yes |
 | Language model | `results/published/lm_main/report/`, `docs/report_lm.md`, `docs/preregistration_lm.md` | yes (L1 per-seed ranges: no) |
-| Language model: discovery | `docs/report_lm.md` (discovery section) | yes |
-| Language model: KL layer | `results/published/lm_main/kl/tables/` (`k1.csv`, `k2_groups.csv`) | yes |
+| Language model: discovery | `docs/report_lm.md` (discovery section), `docs/DECISIONS.md` L22 (timing) | yes |
+| Language model: KL layer | `results/published/lm_main/kl/tables/` (`k1.csv`, `k2_groups.csv`, `per_problem.csv`) | yes |
 | Language model: tail brackets | `results/published/lm_main/tail/` (`tail.json`, `tables/`) | yes |
 | Limitations | `docs/DECISIONS.md` (F-2, H47, RQ3P1-1, RQ3P1-2) | no |
 

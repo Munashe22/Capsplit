@@ -221,6 +221,9 @@ quoted("kl sft unreachable", f"{float(k2['sft', 'train_unreachable_never']['kl']
 k1 = {r["arm"]: r for r in rows(KL + "k1.csv")}
 quoted("kl K1 pooled", f"{100 * float(k1['pooled']['fraction']):.1f}% of cells", "18.5% of cells")
 quoted("kl K1 posthoc", f"{k1['pooled']['violations_posthoc']} failure in {int(k1['pooled']['n']):,}", "1 failure in 1,620")
+viol = [r for r in rows(KL + "per_problem.csv") if r["violation"] == "true"]
+quoted("kl K1 causes", f"Of these {len(viol)} failures, {sum(r['degenerate'] == 'true' for r in viol)} come from",
+       "Of these 300 failures, 230 come from")
 TL = PUB / "lm_main" / "tail"
 pred = load(TL / "tail.json")["predictions"]["P1_mine"]
 quoted("tail tight", f"Of the {pred['targets']} problems not classified reachable, {pred['tight']} have",
