@@ -32,7 +32,7 @@ The rest were copied by hand from the named file.
 | RQ2 time to cross | `docs/rq2/tables/`, `docs/rq2-time-to-cross.md` (the fitted slope −0.844 is from the doc) | yes |
 | RQ3 tabular | `docs/rq3/tables/`, `results/published/rq3_phase1/`, `docs/rq3-phase1.md` | yes |
 | RQ3 sequence task | `results/published/experiment_main/`, `docs/report.md`, `docs/gate2.md` (16,000 samples per prompt follows from the design) | yes |
-| RQ4 | `docs/rq4/`, `docs/rq4-passk.md` (SRR/NDR settings: DECISIONS RQ4-5) | yes |
+| RQ4 | `docs/rq4/`, `docs/rq4-passk.md` (SRR/NDR settings: DECISIONS RQ4-5, RQ4-6) | yes |
 | Language model | `results/published/lm_main/report/`, `docs/report_lm.md`, `docs/preregistration_lm.md` | yes (L1 per-seed ranges: no) |
 | Language model: discovery | `docs/report_lm.md` (discovery section), `docs/DECISIONS.md` L22 (timing) | yes |
 | Language model: KL layer | `results/published/lm_main/kl/tables/` (`k1.csv`, `k2_groups.csv`, `per_problem.csv`) | yes |
@@ -49,5 +49,5 @@ Section 2.3 of Ahmadian et al. The support-retention and net-discovery definitio
 
 ## Known open point
 
-`docs/notes/invisible-leash-scores.md` still needs a person to check it against the paper. The
-Limitations section says so; remove that bullet once someone has signed the note.
+No person has yet checked `docs/notes/invisible-leash-scores.md` against the paper, as RQ4's
+pre-registration asked. This is logged as a departure in `docs/DECISIONS.md` RQ4-6.

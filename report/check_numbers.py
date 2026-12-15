@@ -190,6 +190,13 @@ rq4 = load("docs/rq4/verdicts.json")
 check("rq4 CIs", [f"{x:.3f}" for x in rq4["Q1"]["ci"] + rq4["Q2"]["ci"]]
       == ["0.962", "1.000", "0.383", "0.717"], (rq4["Q1"]["ci"], rq4["Q2"]["ci"]))
 srr = (ROOT / "docs/rq4/verdicts.md").read_text(encoding="utf-8")
+by_question = []
+for phase in ("phase2", "phase1"):
+    seen = [(float(r["j0"]) > 1 / 64, float(r["j1"]) > 1 / 64) for r in rows("docs/rq4/tables/unit_j.csv") if r["phase"] == phase]
+    kept, lost, new = seen.count((True, True)), seen.count((True, False)), seen.count((False, True))
+    by_question += [f"{kept / (kept + lost):.3f}", f"{new / (kept + new):.3f}"]
+quoted("rq4 question-level scores", "{} and {} on the sequence units and {} and {} on the grid units".format(*by_question),
+       "0.649 and 0.080 on the sequence units and 0.759 and 0.012 on the grid units")
 check("rq4 SRR/NDR", "SRR 0.422, NDR 0.061" in srr and "SRR 0.459, NDR 0.259" in srr, "")
 
 # --- Language model ----------------------------------------------------

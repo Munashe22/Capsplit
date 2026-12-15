@@ -38,6 +38,16 @@ $P$, $S$, $E$ and $O$ are counts ("the number of correct completions", Definitio
 6. **Open point 4 (boundary):** confirmed. The paper uses strict $q > \epsilon$ (Section 3.1). Our reachable set uses $q \ge c/N$, so the two differ only for a mass exactly on the line.
 7. **Arithmetic note, not ours to fix:** Table 1 prints NDR 0.02 for ProRL-1.5B-v1 Overall, while its own counts give 0.0148 (printed as such in Table 6).
 
+## v5 changes the unit of counting
+
+v4's definitions, Table 6 counts and C.4 example were re-checked on 2026-12-15 by Claude, with no discrepancy beyond those above. [v5](https://arxiv.org/html/2507.14843v5) (14 Oct 2026) differs:
+
+- **Unit:** P, E, S and O count questions with at least one verified success in n samples (Definitions 1 to 3), not correct solutions. The SRR and NDR formulas are unchanged.
+- **Name:** NDR is now "New Discovery Rate".
+- **Zero denominators:** stated to be undefined, as we do.
+
+Our scores follow v4. Question-level values are in DECISIONS RQ4-6.
+
 ## Our convention (ratified, DECISIONS RQ4-5)
 
 - **Measurement:** exact solution probabilities from the `TrajectoryTable` (`solution_probs`), no sampling. `table.solutions` plays the role of answer classes.
