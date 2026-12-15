@@ -58,6 +58,23 @@ sens = rows("results/published/rq1/sensitivity.csv")
 b = [int(r["h12_landed"]) for r in sens if r["case"].startswith("b_") and float(r["c"]) in (3, 5)]
 check("rq1 reweighting lands 0 at c=3,5", b and not any(b), b)
 
+landed = {}
+for r in land:
+    for rule in ("h12", "d2"):
+        landed[r["case"], rule] = landed.get((r["case"], rule), 0) + int(r[f"{rule}_landed"])
+for name, cases, n in (("nothing crosses", ("a_per", "a_seq"), 156), ("a solution crosses", ("ap_per", "ap_seq"), 156),
+                       ("raised, by logits", ("b_param",), 78), ("raised, directly", ("b_direct",), 78),
+                       ("raised, either way", ("c_param", "c_direct"), 156)):
+    cells = " | ".join(f"{sum(landed[c, rule] for c in cases)} of {n}" for rule in ("h12", "d2"))
+    line = next(x for x in QMD.splitlines() if name in x)
+    check(f"rq1 table {name}", line.endswith(f"| {cells} |"), cells)
+missed = [float(r["delta_cap"]) for r in rows("results/published/rq1/trials.csv") if r["d2_label"] != r["expected"]]
+quoted("rq1 D2 miss gains", f"{min(missed):.3f} to {max(missed):.3f}", "0.011 to 0.017")
+at5 = {c: sum(int(r["h12_landed"]) for r in sens if r["case"] == c and float(r["c"]) == 5) for c in ("a_per", "a_seq")}
+quoted("rq1 sharpening at c=5", f"{at5['a_per']} of 78 cases tempered per step and {at5['a_seq']} of 78",
+       "47 of 78 cases tempered per step and 64 of 78")
+check("rq1 capability at every c", all(r["h12_landed"] == r["trials"] for r in sens if r["case"].startswith("c_")), "")
+
 # --- RQ2 ---------------------------------------------------------------
 arm_a = {float(r["q0_target"]): int(r["updates"]) for r in rows("docs/rq2/tables/arm_a.csv")
          if float(r["lr"]) == 1.0}

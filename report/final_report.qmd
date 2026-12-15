@@ -31,7 +31,7 @@ Section owners. Each owner edits only their own sections; Limitations is shared.
   Muhammad: RQ1
   Sazan:    RQ3 shared-parameter sequence task, language-model experiment
   Munashe:  Reproducibility
-Text in team sections is the 3 Dec draft: keep, rewrite or replace it.
+RQ1 and Reproducibility were drafted for Muhammad and Munashe, who have not reviewed them yet.
 -->
 
 <!-- Owner: Bilal -->
@@ -78,11 +78,25 @@ In the grid worlds and the sequence task every trajectory is enumerated, so $q_\
 <!-- Owner: Muhammad -->
 # RQ1: recovering planted ground truth
 
-We planted eight cases per seed in wall-free grid worlds of size 4×4 ($H = 6$, $N = 20$, 50 seeds), 5×5 ($H = 8$, $N = 50$, 20 seeds) and 6×6 ($H = 10$, $N = 100$, 8 seeds), 624 labelled cases in all: per-step and sequence tempering (pure and compounded sharpening), and gain moved onto a reachable or an unreachable route (reweighting and capability).
+We planted cases whose answer is known and asked whether the labels recover it. Each seed gives eight cases in a wall-free grid: 4×4 ($H = 6$, $N = 20$, 50 seeds), 5×5 ($H = 8$, $N = 50$, 20 seeds) or 6×6 ($H = 10$, $N = 100$, 8 seeds), 624 cases in all. The sharpening cases temper a base whose likely behaviour is already correct, per step or over whole sequences. The reweighting and capability cases start from a base that tempering hurts, and move probability onto a route that is reachable (reweighting) or not (capability). We did this either by changing the logits or by moving probability directly.
 
-**Supported on the planted cases.** At $c = 1$ the primary rule put all 624 cases in their expected cell, and the planted new route crossed $c/N$ in all 156 capability cases. D2 missed 5 cases, all 6×6 reweighting cases that it called capability: small mass leaked onto many unreachable solutions summed past $c/N$ although none became reachable. The split identity held to $8.9 \times 10^{-16}$ and the tempering bound held on every base within numerical slack.
+| Planted case | Expected label | Primary rule | D2 |
+|:--|:--|:--:|:--:|
+| Tempered base, nothing crosses | pure sharpening | 156 of 156 | 156 of 156 |
+| Tempered base, a solution crosses | compounded sharpening | 156 of 156 | 156 of 156 |
+| Reachable route raised, by logits | reweighting | 78 of 78 | 73 of 78 |
+| Reachable route raised, directly | reweighting | 78 of 78 | 78 of 78 |
+| Unreachable route raised, either way | capability | 156 of 156 | 156 of 156 |
 
-This is weaker than it looks. It is a **confirmation, not a blind test**: the pilot had run the same generators and seeds, and the primary rule was chosen knowing those results. The sharpening cases are tempered bases and one reweighting case moves mass onto a single reachable route, so they mainly test the implementation. The threshold also matters: the reweighting cases were built against $1/N$ and are all labelled capability at $c = 3$ or $5$.
+: Planted cases that received their expected label at $c = 1$, all sizes pooled. {#tbl-planted tbl-colwidths="[38,26,18,18]"}
+
+**Supported on the planted cases.** At $c = 1$ the primary rule labelled all 624 cases as expected (@tbl-planted), and the planted new route crossed $c/N$ in all 156 capability cases. The split identity held to $8.9 \times 10^{-16}$, and the tempering bound held on every base within numerical slack.
+
+D2 missed 5 cases, all on the 6×6 grid, calling reweighting capability. Changing the logits to favour one reachable route also raised many unreachable solutions slightly. Their summed gain was 0.011 to 0.017, above $c/N = 0.01$, although none of them became reachable. D2 looks at the total, while the primary rule asks whether any single solution crossed.
+
+This is a **confirmation, not a blind test**. The pilot had run the same generators and seeds, and we chose the primary rule knowing those results. Much of the outcome also holds by construction: a tempered base cannot beat the best tempered base, and moving probability directly onto one reachable route cannot make another route cross. Those cases mainly test the implementation. The cases built by changing logits say more, because their side effects on other solutions were not fixed in advance.
+
+The labels also depend on $c$. The reweighting routes start at $1.2/N$, so at $c = 3$ or $5$ they count as unreachable and all 156 reweighting cases are labelled capability. Some sharpening cases change label too: at $c = 5$ the primary rule gives the expected label to 47 of 78 cases tempered per step and 64 of 78 tempered over sequences. The capability cases kept their label at every $c$ we tried, from 0.5 to 5.
 
 <!-- Owner: Bilal -->
 # RQ2: what on-policy training changes
@@ -217,7 +231,24 @@ Finally, run a null check. Ours failed, and without it we would not know how lar
 <!-- Owner: Munashe -->
 # Reproducibility
 
-Code, configurations and published outputs are in the project repository; `report/README.md` maps each result here to its source file.
+Code, configurations and published outputs are in the project repository. `report/README.md` maps each result here to its source file, and `report/check_numbers.py` recomputes many of the numbers from committed files.
+
+**Pre-registration.** Each main study has a written pre-registration, frozen at a git tag (@tbl-tags). RQ1, RQ2, the tabular RQ3 study and RQ4's grid sweep ran from their tagged commits with no uncommitted changes. The language model's untrained control ran from its tag, and the trained arms from the next commit, which changed only a task list. Its base-model stage ran before the tag, with uncommitted changes. For the sequence task, the repository documents the commit for one group of ten original runs, which matches the tag; the original manifests are not committed.
+
+| Study | Tag | Frozen |
+|:--|:--|:--|
+| RQ1 | `rq1-frozen` | 30 Nov 2026 |
+| RQ2, time to cross | `rq2-frozen` | 19 Nov 2026 |
+| RQ3, tabular grid world | `rq3p1-prereg-frozen` | 30 Nov 2026 |
+| RQ3, sequence task | `gate1-frozen` | 18 Nov 2026 |
+| RQ4 | `rq4-frozen` | 19 Nov 2026 |
+| Language model | `lm-prereg-frozen` | 22 Nov 2026 |
+
+: Pre-registration tags. {#tbl-tags tbl-colwidths="[40,36,24]"}
+
+**Figures.** `scripts/make_figures.sh` redraws all 43 figures in the study documents, including the two used here, from committed files in about a minute. It compares each with the committed image and fails if one is missing or if more than 0.1% of its pixels differ visibly. On our machine, with the matplotlib version that drew the originals (3.11.2), all 43 matched with no pixel differences.
+
+**Reruns.** Each study's results document lists the commands to rerun it. Raw runs are mostly not committed, so checking beyond the published tables usually means running the study again. The tabular RQ3 study is an exception: its 100 saved policies are in the repository. A rerun may not give identical numbers. When we reran the sequence task for RQ4, from the same experiment code on another machine, base success rates differed by up to about 2% relative, most likely because of a different PyTorch or linear-algebra build. All four verdicts held. The original manifests did not record the PyTorch version, so we could not confirm the cause.
 
 # References {.unnumbered}
 

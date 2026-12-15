@@ -4,7 +4,7 @@
 |---|---|
 | `final_report.qmd` | Source (Quarto, Typst PDF) |
 | `references.bib` | BibTeX entries |
-| `final_report.pdf` | Rendered report, 7 pages |
+| `final_report.pdf` | Rendered report, 8 pages |
 | `figures/` | Copies of `docs/rq2/figures/arm_a_loglog.png` and `docs/rq4/figures/disagreement_examples.png` |
 | `check_numbers.py` | Recomputes many of the report's numbers from committed result files |
 
@@ -37,6 +37,7 @@ The rest were copied by hand from the named file.
 | Language model: discovery | `docs/report_lm.md` (discovery section), `docs/DECISIONS.md` L22 (timing) | yes |
 | Language model: KL layer | `results/published/lm_main/kl/tables/` (`k1.csv`, `k2_groups.csv`, `per_problem.csv`) | yes |
 | Language model: tail brackets | `results/published/lm_main/tail/` (`tail.json`, `tables/`) | yes |
+| Reproducibility | git tags, run manifests, `README.md` (Figures), `scripts/make_figures.sh`, `docs/report_lm.md` (Setup), `docs/report.md` §8, `docs/DECISIONS.md` RQ4-2 | no |
 | Limitations | `docs/DECISIONS.md` (F-2, H47, RQ3P1-1, RQ3P1-2) | no |
 
 ## Citations
