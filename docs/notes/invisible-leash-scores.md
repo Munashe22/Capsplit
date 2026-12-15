@@ -1,6 +1,6 @@
 # SRR and NDR in *The Invisible Leash*
 
-> **Status: checked against v4 on 2026-11-24 by Claude (Bilal's request), not yet signed off by a person.** Every entry below was compared with the arXiv v4 HTML page text, including Appendix C.4. The definitions match. Section references are corrected and three of the four open points are answered from the paper (see the discrepancy list). The project rule still wants a person to confirm; once someone has, replace this notice with their name and the date. The choices in "Our convention" are proposed (DECISIONS RQ4-5) until the team ratifies them.
+> **Status: checked against v4 on 2026-11-24 by Claude (Bilal's request), not yet signed off by a person.** Every entry below was compared with the arXiv v4 HTML page text, including Appendix C.4. The definitions match. Section references are corrected and three of the four open points are answered from the paper (see the discrepancy list). The project rule still wants a person to confirm; once someone has, replace this notice with their name and the date. The choices in "Our convention" were ratified by the team (DECISIONS RQ4-5).
 
 **Source:** Wu, Xuan, Lu, Liu, Dong, Harchaoui and Choi, *The Invisible Leash? Why RLVR May or May Not Escape Its Origin*, [arXiv:2507.14843v4](https://arxiv.org/html/2507.14843v4).
 
@@ -38,7 +38,7 @@ $P$, $S$, $E$ and $O$ are counts ("the number of correct completions", Definitio
 6. **Open point 4 (boundary):** confirmed. The paper uses strict $q > \epsilon$ (Section 3.1). Our reachable set uses $q \ge c/N$, so the two differ only for a mass exactly on the line.
 7. **Arithmetic note, not ours to fix:** Table 1 prints NDR 0.02 for ProRL-1.5B-v1 Overall, while its own counts give 0.0148 (printed as such in Table 6).
 
-## Our convention (proposed, DECISIONS RQ4-5)
+## Our convention (ratified, DECISIONS RQ4-5)
 
 - **Measurement:** exact solution probabilities from the `TrajectoryTable` (`solution_probs`), no sampling. `table.solutions` plays the role of answer classes.
 - **Threshold:** $\epsilon = c/N$ at the RQ4 primary $N = 64$, $c = 1$, so $\epsilon = 1/64$. This is C.4's bound at $\zeta = 1/e$ with $k = N$.

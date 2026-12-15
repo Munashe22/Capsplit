@@ -32,7 +32,7 @@ is known.
 
 ## Status
 
-As of 2026-12-15. The final report is not written yet.
+As of 2026-12-15. The final report is [report/final_report.pdf](report/final_report.pdf).
 
 **Done**
 
@@ -62,11 +62,10 @@ As of 2026-12-15. The final report is not written yet.
 - **Code pre-review.** [docs/notes/code-review-metrics.md](docs/notes/code-review-metrics.md)
   found no bug that changes a reported number.
 
-**Still to do**
+**Not done**
 
 - **RQ2 training dynamics across algorithms** (exact PG, REINFORCE, Q-learning) and the
   4×4 and 6×6 worlds. Not run; RQ3 Phase 1 covers one algorithm (RLOO) on one size.
-- **The final report**, covering RQ1 to RQ4.
 
 The pilot report is kept as the record of the pilot and is not updated.
 
