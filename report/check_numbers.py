@@ -1,7 +1,9 @@
-"""Recompute numbers in final_report.qmd and supplement.qmd from committed result files.
+"""Recompute numbers in final_report.qmd from committed result files.
 
 Run from anywhere: python report/check_numbers.py
-Uses only the standard library. Exits non-zero on any mismatch.
+Uses only the standard library. Exits non-zero on any mismatch. The supplement (supplement.qmd) is
+submitted separately and is not in the repository. If it sits beside the paper its text is checked too;
+otherwise values that the paper does not state are recomputed and counted at the end.
 """
 
 import csv
@@ -15,11 +17,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PUB = ROOT / "results" / "published"
 PAPER = (ROOT / "report" / "final_report.qmd").read_text(encoding="utf-8")
-SUPP = (ROOT / "report" / "supplement.qmd").read_text(encoding="utf-8")
+SUPP_PATH = ROOT / "report" / "supplement.qmd"
+SUPP = SUPP_PATH.read_text(encoding="utf-8") if SUPP_PATH.exists() else ""
 QMD = SUPP + PAPER  # a number must appear in at least one of the two
 
 failures = []
 count = 0
+unstated = set()
 
 
 def rows(path):
@@ -38,10 +42,16 @@ def check(label, ok, detail=""):
         failures.append(f"{label}: {detail}")
 
 
+def stated(text):
+    """`text` is in the paper or the supplement. Values missing from the paper are counted at the end."""
+    if text not in PAPER:
+        unstated.add(text)
+    return text in QMD or not SUPP
+
+
 def quoted(label, computed, text):
     """`computed` formats to `text`, and `text` appears in the paper or the supplement."""
-    check(label, computed == text and text in QMD,
-          f"computed {computed!r}, expected {text!r}, in report: {text in QMD}")
+    check(label, computed == text and stated(text), f"computed {computed!r}, expected {text!r}")
 
 
 def signed(x, d=3):
@@ -69,8 +79,8 @@ for name, cases, n in (("nothing crosses", ("a_per", "a_seq"), 156), ("a solutio
                        ("raised, by logits", ("b_param",), 78), ("raised, directly", ("b_direct",), 78),
                        ("raised, either way", ("c_param", "c_direct"), 156)):
     cells = " | ".join(f"{sum(landed[c, rule] for c in cases)} of {n}" for rule in ("h12", "d2"))
-    line = next(x for x in QMD.splitlines() if name in x)
-    check(f"rq1 table {name}", line.endswith(f"| {cells} |"), cells)
+    line = next((x for x in QMD.splitlines() if name in x), None)
+    check(f"rq1 table {name}", stated(cells) and (line is None or line.endswith(f"| {cells} |")), cells)
 missed = [float(r["delta_cap"]) for r in rows("results/published/rq1/trials.csv") if r["d2_label"] != r["expected"]]
 quoted("rq1 D2 miss gains", f"{min(missed):.3f} to {max(missed):.3f}", "0.011 to 0.017")
 at5 = {c: sum(int(r["h12_landed"]) for r in sens if r["case"] == c and float(r["c"]) == 5) for c in ("a_per", "a_seq")}
@@ -135,7 +145,7 @@ for name, arm in table.items():
     cells = [signed(float(main[arm, k, g, "delta_cap"]["mean"]))
              for g in ("hard_train", "hard_heldout") for k in "024"]
     line = f"| {name} | " + " | ".join(cells) + " |"
-    check(f"table seq {arm}", line in QMD, line)
+    check(f"table seq {arm}", stated(line), line)
 
 
 def m(arm, k, group, metric="j1"):
@@ -154,7 +164,7 @@ check("seq held-out below 0.02",
       all(m(a, k, "hard_heldout", "delta_cap") < 0.02 for a in table.values() for k in "024"), "")
 v = (PUB / "experiment_main" / "verdicts.md").read_text(encoding="utf-8")
 for needle in ("0.0060", "0.0040", "0.0081"):
-    check(f"seq H2 {needle}", needle in v and needle in QMD, needle)
+    check(f"seq H2 {needle}", needle in v and stated(needle), needle)
 quoted("seq H2 secondary", f"{m('rloo', '4', 'hard_train', 'delta_cap') - m('rloo', '0', 'hard_train', 'delta_cap'):.3f}", "0.367")
 diffs = [m(a, "4", "hard_heldout", "delta_cap") - m(a, "0", "hard_heldout", "delta_cap")
          for a in ("sft", "hints_h1", "hints_h3")]
@@ -210,7 +220,7 @@ for g, passed in (("all", "false"), ("train", "false"), ("heldout", "true")):
     check(f"lm null {g} result", r["passed"] == passed, r)
     for key in ("total_est", "total_lo", "total_hi"):
         text = f"{float(r[key]):.4f}"  # written in math mode, ASCII minus
-        check(f"lm null {g} {key}", text in QMD, text)
+        check(f"lm null {g} {key}", stated(text), text)
 split = rows(LM + "split.csv")
 for name, arm in (("RL", "rl"), ("SFT", "sft"), ("SFT then RL", "sft_then_rl")):
     cells = []
@@ -219,9 +229,9 @@ for name, arm in (("RL", "rl"), ("SFT", "sft"), ("SFT then RL", "sft_then_rl")):
         check(f"lm seeds {arm} {g}", len(x) == 3, len(x))
         cells.append(f"{signed(min(x))} to {signed(max(x))}")
     line = f"| {name} | " + " | ".join(cells) + " |"
-    check(f"table lm {arm}", line in QMD, line)
+    check(f"table lm {arm}", stated(line), line)
 x = [float(r["total_est"]) for r in split if r["arm"] == "none" and r["group"] == "all"]
-check("lm control range", f"from {signed(min(x))} to {signed(max(x))}" in QMD, x)
+check("lm control range", stated(f"from {signed(min(x))} to {signed(max(x))}"), x)
 base = [r for r in rows(LM + "base_classes.csv") if r["key"] == "all"][0]
 check("lm base classes", [base[k] for k in ("reachable", "unreachable", "ambiguous", "total")]
       == ["104", "73", "3", "180"], base)
@@ -236,7 +246,7 @@ disc = (ROOT / "docs/report_lm.md").read_text(encoding="utf-8")
 check("lm discovery pooled", "| unreachable | 141 | 18 | 20.10 |" in disc, "")
 check("lm discovery pA=0", "| 105 | 0 |" in disc, "")
 for t in ("Over 141 pairs", "18 discoveries against 20.10 predicted", "On the 105 pairs"):
-    check(f"lm discovery text {t}", t in QMD, t)
+    check(f"lm discovery text {t}", stated(t), t)
 KL = "results/published/lm_main/kl/tables/"
 k2 = {(r["arm"], r["group"]): r for r in rows(KL + "k2_groups.csv")}
 r = k2["rl", "train_unreachable_never"]
@@ -257,7 +267,7 @@ quoted("tail tight", f"Of the {pred['targets']} problems not classified reachabl
        "Of the 76 problems not classified reachable, 30 have")
 bc = rows("results/published/lm_main/tail/tables/budget_curve.csv")
 first_none = min(int(r["N"]) for r in bc if r["n_unreachable"] == "0")
-check("tail no unreachable from N", first_none == 8192 and "by $N = 8192$ no problem" in QMD, first_none)
+check("tail no unreachable from N", first_none == 8192 and stated("by $N = 8192$ no problem"), first_none)
 dz = rows("results/published/lm_main/tail/tables/discovery.csv")[0]
 quoted("tail discovery bracket",
        f"from {float(dz['p_a_zero_predicted_lo']):.1f} to {float(dz['p_a_zero_predicted_hi']):.1f} discoveries",
@@ -265,10 +275,13 @@ quoted("tail discovery bracket",
 check("tail discovery observed 0", dz["p_a_zero_discovered"] == "0", dz)
 
 # --- Paper against supplement ------------------------------------------
-sections = set(re.findall(r"\bS(\d+)\b", PAPER))
-headings = [x for x in SUPP.splitlines() if x.startswith("# ") and ".unnumbered" not in x]
-check("paper cites real supplement sections", all(1 <= int(x) <= len(headings) for x in sections), sections)
+if SUPP:
+    sections = set(re.findall(r"\bS(\d+)\b", PAPER))
+    headings = [x for x in SUPP.splitlines() if x.startswith("# ") and ".unnumbered" not in x]
+    check("paper cites real supplement sections", all(1 <= int(x) <= len(headings) for x in sections), sections)
 
+# A number that changes in the paper alone shows up here as one more value the paper does not state.
+check("values stated only in the supplement", len(unstated) == 28, sorted(unstated))
 print(f"{count} checks, {len(failures)} failures")
 for f in failures:
     print("FAIL", f)

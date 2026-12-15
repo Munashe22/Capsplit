@@ -3,10 +3,12 @@
 | File | What it is |
 |---|---|
 | `final_report.qmd`, `final_report.pdf` | The paper, 6 pages (Quarto, Typst PDF) |
-| `supplement.qmd`, `supplement.pdf` | Supplemental material, 5 pages; the paper cites it as S1 to S10 |
-| `references.bib` | BibTeX entries for both |
+| `references.bib` | BibTeX entries |
 | `make_figures.py`, `figures/` | The paper's two figures, drawn from `docs/rq2/tables/` and `docs/rq4/tables/` |
-| `check_numbers.py` | Recomputes many of the numbers in both documents from committed result files |
+| `check_numbers.py` | Recomputes many of the numbers behind it from committed result files |
+
+The paper cites supplemental material as S1 to S10. It is submitted with the paper and is not kept
+here. The source table below covers its numbers too.
 
 ## Build
 
@@ -15,7 +17,6 @@ Quarto 1.4 or later (written with 1.7.32). No LaTeX needed.
 ```bash
 PYTHONPATH=src python report/make_figures.py   # needs matplotlib and numpy
 quarto render report/final_report.qmd
-quarto render report/supplement.qmd
 python report/check_numbers.py
 ```
 
@@ -24,7 +25,7 @@ python report/check_numbers.py
 "Script" means `check_numbers.py` checks at least the headline values in that row.
 The rest were copied by hand from the named file.
 
-| Topic (paper and supplement) | Source | Script |
+| Topic | Source | Script |
 |---|---|---|
 | Method: definitions, proofs | `docs/proofs.md`, `docs/blueprint.md` §2 | no |
 | Method: grid worlds | `docs/blueprint.md` §2.1, `docs/rq2-time-to-cross-design.md`, `docs/rq3-phase1.md` §1, `docs/rq4-passk-design.md` §5.2 | no |
