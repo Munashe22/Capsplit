@@ -2,7 +2,7 @@
 
 Status: **findings confirmed by reproduction (2026-11-25)**. This is plan task 3, nominally Sazan's. The project rule makes code review person-only, but Bilal asked Claude to confirm the findings itself, so no teammate has reviewed this. Each finding was confirmed with a runnable check (see [Confirmation](#confirmation-2026-11-25)), not just by reading the code.
 
-Scope: `src/capsplit/evaluate.py`, `src/capsplit/core.py`, `src/capsplit/engine.py`, `src/capsplit/tempering.py`, `src/capsplit/harness/backends/exact.py`, the label paths in `src/capsplit/harness/backends/sampled.py`, and the RQ1 driver `experiments/pilot_rq1.py`. Checked against `docs/blueprint.md` §2.2–2.3 and D2, D3, D5, D7, `docs/DECISIONS.md` H12, H13 and H39, and `docs/proofs.md` §1. Commit reviewed: `ea1f21f` (main, 2026-11-24).
+Scope: `src/capsplit/evaluate.py`, `src/capsplit/core.py`, `src/capsplit/engine.py`, `src/capsplit/tempering.py`, `src/capsplit/harness/backends/exact.py`, the label paths in `src/capsplit/harness/backends/sampled.py`, and the RQ1 driver `experiments/pilot_rq1.py`. Checked against `docs/design/blueprint.md` §2.2–2.3 and D2, D3, D5, D7, `docs/DECISIONS.md` H12, H13 and H39, and `docs/proofs.md` §1. Commit reviewed: `ea1f21f` (main, 2026-11-24).
 
 ## Summary
 

@@ -414,7 +414,7 @@ python -m capsplit.harness discovery {predict,analyze} ...       # section 9
   (matplotlib), including validity checks: Proposition 1 residual, zero gain at step 0 and in
   the `none` arm, `saturated`, `boundary_hit`, `e_n_valid` (warns when V^L < 100·N, as in
   the toy config above) and sensitivity of conclusions to (N, c).
-- `verdicts` applies **one specific pre-registered plan** (`docs/preregistration.md`,
+- `verdicts` applies **one specific pre-registered plan** (`docs/preregistration/rq3-phase2.md`,
   `prereg_v1`) for the main experiment (`configs/main.json`): it hard-codes the factor
   `task.shared_prefix` in {0, 2, 4}, the arms `rloo`, `grpo`, `sft`, `hints_h1`, `hints_h3`,
   `sft_then_rl` and tau0 = 0.02. On an experiment missing any of these it refuses with exit
@@ -608,7 +608,7 @@ q0 < u0 cannot be told apart from 0, so the grid is cut at N ≤ floor(c/u0)
 
 ## 9. `discovery predict | analyze`: first success as a waiting time (addendum B4)
 
-This is the code for the pre-registered prediction in `docs/prediction_discovery.md`
+This is the code for the pre-registered prediction in `docs/preregistration/rq3-phase2-discovery.md`
 (`harness/discovery.py`). Without drift, a hard training prompt with base success
 probability p, trained with G samples per update, first produces a correct sample at a geometric
 update T: P(T > t) = (1 − p)^(G·t).
@@ -651,8 +651,8 @@ python -m capsplit.harness discovery analyze results/seedstudy_base \
 
 The LM experiment post-trains a small local model (`Qwen/Qwen2.5-0.5B-Instruct` at a pinned
 revision, L1) with LoRA on generated arithmetic and splits its gain with *sampled* measurement.
-Design: `docs/lm_design.md`; pre-registration: `docs/preregistration_lm.md`; operations:
-`docs/RUNBOOK.md`. It needs the `lm` extra (torch 2.8.0, transformers, peft; L2) and reuses the
+Design: `docs/design/language-model.md`; pre-registration: `docs/preregistration/language-model.md`; operations:
+`docs/language-model-runbook.md`. It needs the `lm` extra (torch 2.8.0, transformers, peft; L2) and reuses the
 harness interfaces (`Task`, `Policy`, `Trainer`, `GroupMetrics`) but **not** the toy runner: it
 runs as separate, resumable stages (L5).
 
@@ -807,7 +807,7 @@ config's `rl` arm it is about 200 · 64 / 120 ≈ 107 (L16).
 ### Sampled measurement (`lm/measure.py`)
 
 Pure numpy functions on per-problem success counts; nothing in it loads a model. The samples
-come from fixed sets (`docs/lm_design.md`): **A** (base, classification only), **B** (base,
+come from fixed sets (`docs/design/language-model.md`): **A** (base, classification only), **B** (base,
 p̂0), **C** (base, one file per temperature, for the temperature baseline), **null** (a fresh
 base sample) and **eval** (each trained checkpoint, p̂1).
 

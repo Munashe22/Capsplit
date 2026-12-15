@@ -1,6 +1,6 @@
 # Pre-registration: which post-training signals produce capability gain?
 
-**Status:** frozen at Gate 1, before any run of `configs/main.json`. This file and the frozen base design (`configs/base_v1.json`, verified in `docs/base_verification.md`) must not change after Gate 1. If a bug forces a change, it is logged in `docs/DECISIONS.md`, and everything affected is re-run.
+**Status:** frozen at Gate 1, before any run of `configs/main.json`. This file and the frozen base design (`configs/base_v1.json`, verified in `docs/verification/rq3-phase2-bases.md`) must not change after Gate 1. If a bug forces a change, it is logged in `docs/DECISIONS.md`, and everything affected is re-run.
 
 ## 1. Setting (RL framing)
 
@@ -17,7 +17,7 @@
 
 - **Prompts:** easy and hard prompts, each split into train and held-out.
 - **Hard prompts:** a hard solution follows the easy rule for its first k tokens and a hard rule after that. k ∈ {0, 2, 4} is the **shared-structure** factor.
-- **Base properties:** every hard solution is unreachable under π0, and no tempering fixes it. Easy solutions are reachable but not saturated. Verified in `docs/base_verification.md`.
+- **Base properties:** every hard solution is unreachable under π0, and no tempering fixes it. Easy solutions are reachable but not saturated. Verified in `docs/verification/rq3-phase2-bases.md`.
 
 ## 2. Design
 

@@ -1,4 +1,4 @@
-"""Generated report for the LM experiment (C6, docs/lm_design.md).
+"""Generated report for the LM experiment (C6, docs/design/language-model.md).
 
 `build_report(out)` reads the stage outputs under `out` = `<results>/<name>/` (layout in
 `stages.py`) and writes `out/report/`::

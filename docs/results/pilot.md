@@ -29,7 +29,7 @@ The blueprint split this work across four people. **One person, Bilal, working w
 - **File ownership and review pairs:** neither applied, and only F1 went through a PR.
 - **PR reviews:** no teammate approved any task. F1 merged without Muhammad's review, and the other tasks went straight to `main`.
 - **No fresh code review:** no independent reviewer has read this code, so the team should treat it as unreviewed.
-- **Agent-written material:** the proofs in `docs/proofs.md` were checked by Bilal on Nov 7 and independently re-derived by Munashe on Nov 16. The SRR/NDR note in `docs/notes/invisible-leash-scores.md` is still an unverified draft that needs a person to check it.
+- **Agent-written material:** the proofs in `docs/proofs.md` were checked by Bilal on Nov 7 and independently re-derived by Munashe on Nov 16. The SRR/NDR note in `docs/verification/invisible-leash-scores.md` is still an unverified draft that needs a person to check it.
 
 ## Exit criteria
 

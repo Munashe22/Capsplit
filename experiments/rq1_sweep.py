@@ -1,7 +1,7 @@
 """RQ1 final sweep: the frozen planted sweep, with checks and published tables.
 
 Planted cases, sizes, seeds and labels come unchanged from `capsplit.planted` and
-`pilot_rq1.run_trial`. See docs/rq1-preregistration.md.
+`pilot_rq1.run_trial`. See docs/preregistration/rq1.md.
 
 Run:    python experiments/rq1_sweep.py run
 Report: python experiments/rq1_sweep.py report

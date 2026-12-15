@@ -1,6 +1,6 @@
 # RQ4: how often does the pass@k rule misdiagnose a run?
 
-Results of the pre-registered RQ4 experiment. The pre-registration is `docs/rq4-preregistration.md` (git tag `rq4-frozen`), and the design is `docs/rq4-passk-design.md`. Every number here comes from the generated files in `docs/rq4/` (`verdicts.md`, `verdicts.json`, `tables/*.csv`), which are a copy of `results/rq4_report/`. Two exceptions:
+Results of the pre-registered RQ4 experiment. The pre-registration is `docs/preregistration/rq4.md` (git tag `rq4-frozen`), and the design is `docs/design/rq4.md`. Every number here comes from the generated files in `results/published/rq4/` (`verdicts.md`, `verdicts.json`, `tables/*.csv`), which are a copy of `results/rq4_report/`. Two exceptions:
 - The rule-by-label counts in §3–§4 and the seed split in §5 are tallied from `tables/units.csv`.
 - The RQ3 reproduction numbers in §1 come from the comparison logged as RQ4-2.
 
@@ -40,7 +40,7 @@ A unit is one (run, checkpoint, prompt group). The primary units are the held-ou
 
 ## 3. What the rule actually did
 
-![Agreement by cell, both phases](rq4/figures/agreement_by_cell.png)
+![Agreement by cell, both phases](../../results/published/rq4/figures/agreement_by_cell.png)
 
 Rule calls against labels, primary units (from `tables/units.csv`):
 
@@ -52,7 +52,7 @@ Rule calls against labels, primary units (from `tables/units.csv`):
 | pure sharpening | 123 | 0 | 8 | 2 |
 
 **Phase 2: high agreement, but no discrimination.**
-- **The rule said "sharpening" for all 210 units.** RQ3 found that post-training made the held-out prompts worse (`docs/report.md` §4.3 (ii)), so every trained pass@k curve fell below the base at large k.
+- **The rule said "sharpening" for all 210 units.** RQ3 found that post-training made the held-out prompts worse (`docs/results/rq3-phase2.md` §4.3 (ii)), so every trained pass@k curve fell below the base at large k.
 - **The labels agree only because they are almost all "not capability".** 207 of 210 are not capability, so "sharpening" counts as agreement for them under D10's primary score.
 - **The rule never said "capability", so it missed all 3 real capability units.** The 98.6% is the share of non-capability units in this mix. The pilot warned about exactly this: a rate that comes from the run mix. Here it was produced by RQ3's training, not by design.
 - **On a mixed benchmark the agreement drops.** On the `all` group, which includes the training prompts that improved, agreement peaks at 0.943 (update 50), reaches its lowest at 0.776 (update 500), and ends at 0.790 (`tables/agreement.csv`). That group is secondary, not pre-registered.
@@ -63,7 +63,7 @@ Rule calls against labels, primary units (from `tables/units.csv`):
 
 Only the second failure matches the prediction: reweighting was one of the two cells it named. The first, capability called "sharpening", was not predicted. Proposition 3 shows that pass@k can't separate these cases in principle; RQ4 Phase 1 shows it happening in about half the units.
 
-![Three Phase 2 units where the rule says sharpening and the label says capability](rq4/figures/disagreement_examples.png)
+![Three Phase 2 units where the rule says sharpening and the label says capability](../../results/published/rq4/figures/disagreement_examples.png)
 
 **The Phase 2 misses look like the curves in the LLM papers.** The trained model is better at k = 1 but worse at large k, which the usual reading calls "RL only sharpens". The exact label says these runs did make a previously unreachable correct solution reachable and beat every re-tempered base.
 
@@ -86,7 +86,7 @@ Only the second failure matches the prediction: reweighting was one of the two c
   - **Q2 doesn't hinge on them.** On seeds 5–19 alone, agreement is 0.622, 95% CI [0.444, 0.800], still below 0.95. That split is not pre-registered and is given only as a check.
 - **Seeds.** Phase 2 has 10 seeds, Phase 1 has 20. The intervals reflect seed-to-seed spread only.
 - **Phase 2 is a rerun.** Its numbers differ slightly from the committed RQ3 report (RQ4-2).
-- **SRR/NDR.** `docs/notes/invisible-leash-scores.md` was checked against arXiv v4 (by Claude, 2026-11-24 and 2026-12-15; a person's sign-off is still pending; v5 counts questions instead, see RQ4-6), and the team ratified the settings (RQ4-5). Both phases are scored from the original run folders: Phase 2 from Bilal's `results/main` (all 210 primary units match the frozen labels and rule calls) and Phase 1 from a regeneration at `rq4-frozen` (all 60 match). Phase 2: SRR 0.422, NDR 0.061 over 210 units. Phase 1: SRR 0.459, NDR 0.259 over 60 units. NDR is 0.000 in the reweighting and pure-sharpening cells in both phases (`verdicts.md`, `srr_ndr.json`, `tables/srr_ndr_units.csv`).
+- **SRR/NDR.** `docs/verification/invisible-leash-scores.md` was checked against arXiv v4 (by Claude, 2026-11-24 and 2026-12-15; a person's sign-off is still pending; v5 counts questions instead, see RQ4-6), and the team ratified the settings (RQ4-5). Both phases are scored from the original run folders: Phase 2 from Bilal's `results/main` (all 210 primary units match the frozen labels and rule calls) and Phase 1 from a regeneration at `rq4-frozen` (all 60 match). Phase 2: SRR 0.422, NDR 0.061 over 210 units. Phase 1: SRR 0.459, NDR 0.259 over 60 units. NDR is 0.000 in the reweighting and pure-sharpening cells in both phases (`verdicts.md`, `srr_ndr.json`, `tables/srr_ndr_units.csv`).
 - **The rule is D10 as frozen.** Other pass@k rules (other k_large, other tie handling) could behave differently. The sensitivity table covers k_large only.
 
 ## 6. Reproduce

@@ -1,6 +1,6 @@
 # Pre-registration: RQ2 time to cross
 
-**Status:** frozen before any full run of `experiments/rq2_time_to_cross.py` (git tag `rq2-frozen`). Changes after the freeze go in `docs/DECISIONS.md`, and affected runs are redone. Design: `docs/rq2-time-to-cross-design.md`.
+**Status:** frozen before any full run of `experiments/rq2_time_to_cross.py` (git tag `rq2-frozen`). Changes after the freeze go in `docs/DECISIONS.md`, and affected runs are redone. Design: `docs/design/rq2.md`.
 
 Only `--quick` smoke runs happened before the freeze. They used q₀ ≥ 10⁻⁴, world W1 only, ratios 1 and 0.1, and 2 draws, and they wrote to a scratch directory, not `results/`.
 

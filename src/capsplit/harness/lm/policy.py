@@ -1,6 +1,6 @@
 """`LocalLMPolicy`: a local causal language model with a LoRA adapter, as a harness `Policy`.
 
-RL framing (docs/lm_design.md): the state is the chat-formatted prompt plus the tokens generated
+RL framing (docs/design/language-model.md): the state is the chat-formatted prompt plus the tokens generated
 so far, an action is the next token, and an episode ends at a stop token or after
 `model.max_new_tokens` tokens. pi0 is the base model (adapter disabled), pi1 the model with its
 trained adapter, so one loaded model serves both.

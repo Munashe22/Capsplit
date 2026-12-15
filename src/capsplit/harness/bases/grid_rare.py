@@ -1,4 +1,4 @@
-"""Calibrated grid base (`grid_rare_route`) for RQ3 Phase 1 (docs/rq3-phase1-design.md §5.2).
+"""Calibrated grid base (`grid_rare_route`) for RQ3 Phase 1 (docs/design/rq3-phase1.md §5.2).
 
 Each prompt names a *common* and a *rare* shortest route. They may share their first moves and
 then use disjoint cells; a rare route that rejoins the common route with a shared move after the

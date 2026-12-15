@@ -1,13 +1,13 @@
 # Pre-registration: RQ1, planted ground truth
 
-**Status:** frozen before the final sweep (git tag `rq1-frozen`). Changes after the freeze go in `docs/DECISIONS.md`, and anything affected is redone. Design: `docs/blueprint.md` §6.2 and D8. Code: `experiments/rq1_sweep.py`.
+**Status:** frozen before the final sweep (git tag `rq1-frozen`). Changes after the freeze go in `docs/DECISIONS.md`, and anything affected is redone. Design: `docs/design/blueprint.md` §6.2 and D8. Code: `experiments/rq1_sweep.py`.
 
 ## 1. What was already known at the freeze
 
 This sweep is a **confirmation on previously seen cases, not a blind test**.
 
-- The pilot (`docs/pilot-report.md` §3) ran the same generators, sizes and seeds. Under D2 every case landed except 6×6 `b_param` (3/8).
-- H29 and `docs/notes/code-review-metrics.md` M1 report that H12 lands 8/8 on 6×6 `b_param`.
+- The pilot (`docs/results/pilot.md` §3) ran the same generators, sizes and seeds. Under D2 every case landed except 6×6 `b_param` (3/8).
+- H29 and `docs/verification/code-review-metrics.md` M1 report that H12 lands 8/8 on 6×6 `b_param`.
 - The primary label rule (decision F-1) was chosen with those results known.
 - A quick run of the first seeds (5, 2 and 1 by size) was done after the H12 columns were added: every case landed under both rules at c = 1. Its H12 and D2 tables for other values of c were also seen.
 

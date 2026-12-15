@@ -1,6 +1,6 @@
 # RQ1: do the split and the 2×2 label recover planted ground truth?
 
-Results of the final planted sweep. The pre-registration is `docs/rq1-preregistration.md` (git tag `rq1-frozen`). All runs used commit `ce99906` (the tag) with a clean tree. Numbers come from `results/published/rq1/`, except the base probabilities in §4, which were recomputed from the frozen generators.
+Results of the final planted sweep. The pre-registration is `docs/preregistration/rq1.md` (git tag `rq1-frozen`). All runs used commit `ce99906` (the tag) with a clean tree. Numbers come from `results/published/rq1/`, except the base probabilities in §4, which were recomputed from the frozen generators.
 
 ## 1. Verdict
 
@@ -85,7 +85,7 @@ H12 landing for the case and size combinations that miss. Combinations not liste
 - **Not blind.** The seeds, and the 5 D2 misses, were known before the freeze.
 - **Narrow settings.** Grid worlds without walls, one budget N per size, routes planted relative to 1/N. This deviates from blueprint §6.1, which lists several budgets per size and wall layouts.
 - **State sharing is not varied** here (blueprint D9).
-- **M4 is not ruled out.** No planted case produced a beyond-reach label with negative Δ_cap, but a constructed example shows it can happen (`docs/notes/code-review-metrics.md`).
+- **M4 is not ruled out.** No planted case produced a beyond-reach label with negative Δ_cap, but a constructed example shows it can happen (`docs/verification/code-review-metrics.md`).
 - **E_N is not used by either label's temperature axis** under H39, and it is near zero in the sharpening cases. See `trials.csv` before quoting it.
 
 ## 7. Reproduce

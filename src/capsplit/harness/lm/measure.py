@@ -1,4 +1,4 @@
-"""Sampled measurement for the LM experiment (C4, docs/lm_design.md "Measurement (C4)").
+"""Sampled measurement for the LM experiment (C4, docs/design/language-model.md "Measurement (C4)").
 
 Pure functions on per-problem success counts (numpy arrays). Nothing here touches a model;
 only `counts_from_samples` reads sample rows. All randomness comes from explicit numpy

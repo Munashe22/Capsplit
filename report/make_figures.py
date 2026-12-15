@@ -35,7 +35,7 @@ def rows(path):
 def time_to_cross():
     fig, ax = plt.subplots(figsize=(4.2, 2.7))
     noise = {}
-    for r in rows("docs/rq2/tables/robust.csv"):
+    for r in rows("results/published/rq2/tables/robust.csv"):
         if r["condition"] == "R1":
             noise.setdefault(float(r["q0_target"]), []).append(int(r["updates"]))
     qs = sorted(noise)
@@ -43,7 +43,7 @@ def time_to_cross():
                     label="20 random bases, rate 1")
     dense = np.logspace(-6, -2, 100)
     for lr, color in ((0.5, "#6aabf1"), (1.0, "#257de0"), (2.0, "#0f4a96")):
-        pts = [(float(r["q0"]), int(r["updates"])) for r in rows("docs/rq2/tables/arm_a.csv") if float(r["lr"]) == lr]
+        pts = [(float(r["q0"]), int(r["updates"])) for r in rows("results/published/rq2/tables/arm_a.csv") if float(r["lr"]) == lr]
         ax.plot(dense, [integral_time(q, 8, lr, 0.1) for q in dense], "-", lw=1.2, color=color,
                 label="continuous-time theory" if lr == 1 else None)
         ax.plot(*zip(*pts), "o", ms=4.5, mec="white", mew=0.6, color=color, label="measured" if lr == 1 else None)
@@ -58,12 +58,12 @@ def time_to_cross():
 def rule_misses():
     ks = [1, 2, 5, 10, 20, 50, 77]
     curves = {}
-    for r in rows("docs/rq4/tables/unit_j.csv"):
+    for r in rows("results/published/rq4/tables/unit_j.csv"):
         if r["phase"] == "phase2":
             j0, j1 = curves.setdefault((r["arm"], r["factors"], r["seed"]), ([], []))
             j0.append(float(r["j0"]))
             j1.append(float(r["j1"]))
-    missed = [u for u in rows("docs/rq4/tables/units.csv") if u["phase"] == "phase2" and u["step"] == "1000"
+    missed = [u for u in rows("results/published/rq4/tables/units.csv") if u["phase"] == "phase2" and u["step"] == "1000"
               and u["group"] == "heldout" and u["label"] == "capability" and u["rule"] == "sharpening"]
     names = {"rloo": "RLOO", "grpo": "GRPO-style", "hints_h1": "Hints, length 1"}
     fig, axes = plt.subplots(1, 3, figsize=(7, 2.2), sharey=True)

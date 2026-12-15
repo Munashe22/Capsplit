@@ -1,11 +1,11 @@
 # Runbook: local language-model experiment
 
-How to run the LM experiment (`docs/lm_design.md`, pre-registration `docs/preregistration_lm.md`) from a clean clone. Decisions cited as L-numbers are in `docs/DECISIONS.md`.
+How to run the LM experiment (`docs/design/language-model.md`, pre-registration `docs/preregistration/language-model.md`) from a clean clone. Decisions cited as L-numbers are in `docs/DECISIONS.md`.
 
 ## 1. Requirements
 
 - **Machine:** an Apple Silicon Mac is recommended (the MPS GPU backend). Other machines fall back to the CPU, which is much slower.
-- **Python 3.10–3.12.** torch 2.8.0 may not install on 3.13 or newer. The commands below use `python3.12` (on macOS: `brew install python@3.12`); `python3.10` or `python3.11` work the same way.
+- **Python 3.11 or 3.12.** The pinned transformers needs 3.11 or later, and torch 2.8.0 may not install on 3.13 or newer. The commands below use `python3.12` (on macOS: `brew install python@3.12`).
 - **Disk:** about 2 GB for the two pinned models in the Hugging Face cache (`~/.cache/huggingface`), plus room for results.
 - **Memory:** at least `memory.min_free_gb` free (3 GB in the shipped configs); every stage refuses to start below it.
 - **Why torch is pinned to 2.8.0 (L2):** newer torch (2.15.0) aborts on macOS 14 MPS even on a plain matmul (`-[MPSNDArray arrayViewWithShape:strides:]` unrecognized selector). The `lm` extra pins the direct LM dependencies (torch, transformers, peft, huggingface_hub, safetensors, psutil) to the versions verified on the authors' machine. Do not upgrade them. Transitive dependencies (e.g. numpy, tokenizers, accelerate) are not pinned and resolve at install time; every stage manifest records the torch and transformers versions actually used.
@@ -55,7 +55,7 @@ python -m capsplit.harness.lm sensitivity $C # report/sensitivity_p0.md, sensiti
 - `discovery` compares each RL training problem's first success with the waiting-time model (descriptive; DECISIONS L22).
 - `sensitivity` is post-hoc (DECISIONS L21): it diagnoses the null check from the saved samples and re-applies the L1–L3 rules with the base rate taken from set B, from the null set, and from both pooled. It never changes `verdicts.md`.
 - `report`, `verdicts`, `discovery` and `sensitivity` only read files; they do not load the model and take seconds.
-- `scripts/publish_lm_report.sh results/lm_main results/published/lm_main` copies a finished run's generated outputs (reports, summaries, training logs, timings; not samples or adapters) into `results/published/lm_main/`, runs the independent check `scripts/rederive_lm_headlines.py` (output `results/published/lm_main/rederive_headlines.txt`; set `PYTHON` to the venv's python if `python` is not it), and assembles `docs/report_lm.md` from the generated markdown.
+- `scripts/publish_lm_report.sh results/lm_main results/published/lm_main` copies a finished run's generated outputs (reports, summaries, training logs, timings; not samples or adapters) into `results/published/lm_main/`, runs the independent check `scripts/rederive_lm_headlines.py` (output `results/published/lm_main/rederive_headlines.txt`; set `PYTHON` to the venv's python if `python` is not it), and assembles `docs/results/language-model.md` from the generated markdown.
 - The stages that load the model or write data (`speedtest`, `data`, `base`, `train`, `measure`) write a `manifest.<stage>.json` next to their outputs (commit, config, seeds, device, versions); each training checkpoint also gets `manifest.step.json`. Every stage appends its wall time to `timing/<stage>.jsonl`. The read-only stages (`report`, `verdicts`, `discovery`, `sensitivity`) write no manifest.
 - **Expected messages that are harmless:** torch's `Redirects are currently not supported in Windows or MacOs` on every stage, a `requires_grad` UserWarning from `speedtest`, and Hugging Face download progress bars.
 - **Expected warnings on the demo:** with only 10 problems the demo usually has an empty class (often `ambiguous`), and `base` and the report print a large warning about it; L1 is then typically inconclusive for having too few problems. That is expected for the demo and does not mean the run is broken. `verdicts.md` is titled "pre-registered" for every config, but the thresholds are pre-registered only for `configs/lm_main.json`; the file says so.

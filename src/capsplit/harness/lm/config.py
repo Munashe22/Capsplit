@@ -106,7 +106,7 @@ class SamplingConfig:
     reference_temperature: float = 1.0  # sets A and B and every trained policy are sampled at this
     top_p: float = 1.0
     batch_size: int = 64  # sequences generated at once
-    seed: int = 0  # measurement-sampling seed stream (docs/lm_design.md)
+    seed: int = 0  # measurement-sampling seed stream (docs/design/language-model.md)
 
 
 @dataclass(frozen=True)

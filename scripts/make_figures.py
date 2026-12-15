@@ -7,7 +7,7 @@ Usage (from the repository root; scripts/make_figures.sh is the same command):
     python scripts/make_figures.py --only rq2 lm_kl
     python scripts/make_figures.py --list
 
-Every figure set is drawn from tables or JSON that are committed (docs/rq2, docs/rq4,
+Every figure set is drawn from tables or JSON that are committed (results/published/rq2, results/published/rq4,
 results/published/), never from the git-ignored raw runs, by the same function the report
 step calls after writing those tables. Each set runs in its own Python process, because the
 report modules set different global matplotlib styles.
@@ -31,7 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PATHS = (ROOT / "src", ROOT / "experiments")
-DRAWN_WITH = "3.11.2"  # matplotlib version of the committed figures (PNG metadata of docs/rq2 and docs/rq4)
+DRAWN_WITH = "3.11.2"  # matplotlib version of the committed figures (PNG metadata of results/published/rq2 and results/published/rq4)
 
 
 @dataclass(frozen=True)
@@ -44,9 +44,9 @@ class FigureSet:
 
 
 SETS = (
-    FigureSet("rq2", "rq2_time_to_cross", "figures_from_tables", "docs/rq2/tables", "docs/rq2/figures"),
-    FigureSet("rq4", "rq4_passk", "figures_from_tables", "docs/rq4", "docs/rq4/figures"),
-    FigureSet("rq3_phase1", "rq3_phase1", "figures_from_published", "results/published/rq3_phase1", "docs/rq3/figures"),
+    FigureSet("rq2", "rq2_time_to_cross", "figures_from_tables", "results/published/rq2/tables", "results/published/rq2/figures"),
+    FigureSet("rq4", "rq4_passk", "figures_from_tables", "results/published/rq4", "results/published/rq4/figures"),
+    FigureSet("rq3_phase1", "rq3_phase1", "figures_from_published", "results/published/rq3_phase1", "results/published/rq3_phase1/report/figures"),
     FigureSet("experiment_main", "capsplit.harness.report", "figures_from_published",
               "results/published/experiment_main", "results/published/experiment_main/figures"),
     FigureSet("budget_curve_main", "capsplit.harness.budget", "figures_from_published",

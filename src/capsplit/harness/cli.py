@@ -92,7 +92,7 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("results_dir", help="<out>/<experiment name>")
     report.set_defaults(func=_report)
 
-    verdicts = sub.add_parser("verdicts", help="apply the pre-registered analysis (docs/preregistration.md)")
+    verdicts = sub.add_parser("verdicts", help="apply the pre-registered analysis (docs/preregistration/rq3-phase2.md)")
     verdicts.add_argument("results_dir", help="<out>/<experiment name>")
     verdicts.set_defaults(func=_verdicts)
 
@@ -110,7 +110,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     budget.set_defaults(func=_budget)
 
-    discovery = sub.add_parser("discovery", help="waiting-time analysis of RL discovery (docs/prediction_discovery.md)")
+    discovery = sub.add_parser("discovery", help="waiting-time analysis of RL discovery (docs/preregistration/rq3-phase2-discovery.md)")
     discovery.add_argument("args", nargs=argparse.REMAINDER, help="predict CONFIG [...] | analyze RESULTS --predictions P [...]")
     discovery.set_defaults(func=_discovery)
 

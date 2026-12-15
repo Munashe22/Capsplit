@@ -1,6 +1,6 @@
 # Pre-registration: RQ4, pass@k misdiagnosis
 
-**Status:** frozen before the pass@k rule was applied to any real unit (git tag `rq4-frozen`). Changes after the freeze go in `docs/DECISIONS.md`, and anything affected is redone. Design: `docs/rq4-passk-design.md`. Code: `experiments/rq4_passk.py`, whose `score` command refuses to run unless this tag is an ancestor of HEAD.
+**Status:** frozen before the pass@k rule was applied to any real unit (git tag `rq4-frozen`). Changes after the freeze go in `docs/DECISIONS.md`, and anything affected is redone. Design: `docs/design/rq4.md`. Code: `experiments/rq4_passk.py`, whose `score` command refuses to run unless this tag is an ancestor of HEAD.
 
 **What was looked at before the freeze:**
 - Phase 1: labels only, in the label check (RQ4-1).
@@ -64,4 +64,4 @@ Phase 1's manifests must show the tagged commit and `dirty: false`.
 
 - Negative, null and inconclusive verdicts are reported as prominently as positive ones.
 - Every overall rate comes with its per-cell rates, and the report says how each phase's run mix was chosen: Phase 2 is RQ3's natural runs; Phase 1 was tuned on labels only (RQ4-1).
-- **SRR/NDR** are computed per prompt into `srr_ndr_UNVERIFIED.csv` and are **not reported** until a person has checked `docs/notes/invisible-leash-scores.md` against the paper and the team has settled its open points.
+- **SRR/NDR** are computed per prompt into `srr_ndr_UNVERIFIED.csv` and are **not reported** until a person has checked `docs/verification/invisible-leash-scores.md` against the paper and the team has settled its open points.

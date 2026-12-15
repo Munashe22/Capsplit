@@ -34,7 +34,7 @@ def test_run_and_report(tmp_path, monkeypatch):
 
 @pytest.mark.slow
 def test_6x6_b_param_h12_lands_where_d2_misses():
-    # Seed 2 is one of the pilot's D2 misses (docs/pilot-report.md section 3).
+    # Seed 2 is one of the pilot's D2 misses (docs/results/pilot.md section 3).
     size = SIZES[2]
     table, state_index = compile_grid(size_world(size))
     logits0, probs1 = sample_cases(size.budget, 2, table, state_index).cases["b_param"]

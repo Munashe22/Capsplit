@@ -1,8 +1,8 @@
 # RQ3 Phase 1: interventions in the tabular grid world
 
-Results of the pre-registered RQ3 Phase 1 experiment. The pre-registration is `docs/rq3-phase1-preregistration.md` (git tag `rq3p1-prereg-frozen`), and the design is `docs/rq3-phase1-design.md`. All 100 runs used commit `90dc87c` (the tag) with a clean tree, as every run manifest records.
+Results of the pre-registered RQ3 Phase 1 experiment. The pre-registration is `docs/preregistration/rq3-phase1.md` (git tag `rq3p1-prereg-frozen`), and the design is `docs/design/rq3-phase1.md`. All 100 runs used commit `90dc87c` (the tag) with a clean tree, as every run manifest records.
 
-**Where the numbers come from.** The verdicts, crossing counts, overlap ratios and mechanism counts come from the generated files in `docs/rq3/` (`verdicts.md`, `tables/*.csv`, `figures/`), written by `experiments/rq3_phase1.py report`. These numbers in §2–§5 come from ad-hoc reads of the same rows (`load_rows`), not from the report command:
+**Where the numbers come from.** The verdicts, crossing counts, overlap ratios and mechanism counts come from the generated files in `results/published/rq3_phase1/report/` (`verdicts.md`, `tables/*.csv`, `figures/`), written by `experiments/rq3_phase1.py report`. These numbers in §2–§5 come from ad-hoc reads of the same rows (`load_rows`), not from the report command:
 - the realised rare-sample counts;
 - the mean q(common);
 - the fold-lift ranges at update 200.
@@ -43,7 +43,7 @@ Counts are seeds (of 20) whose rare route is reachable (q ≥ 1/64), on layout D
 | **P3** | Teacher data crosses while active (positive control) | 20, 20 at update 200 | **Supported** |
 | **P4** | Teacher data's gain lasts | 20, 20 at update 400 | **Supported** |
 
-![Seeds crossing c/N at updates 200 and 400](rq3/figures/crossings.png)
+![Seeds crossing c/N at updates 200 and 400](../../results/published/rq3_phase1/report/figures/crossings.png)
 
 **P1 is a weak test, and this is the main limitation.**
 - Plain RL quickly makes the common route dominant (mean q(common) 0.62 at update 25 and 0.975 at update 200), and on D0 the rare route's probability falls 250–450-fold by update 400 (median).
@@ -68,7 +68,7 @@ This is exploration, not imported information. It produced lasting capability ga
 
 No arm under test crossed on the overlapping layouts at update 400, except the one λ = 0.1 seed on D2 above.
 
-![Median q(rare)/q₀ over updates](rq3/figures/rare_ratio.png)
+![Median q(rare)/q₀ over updates](../../results/published/rq3_phase1/report/figures/rare_ratio.png)
 
 - **Shared moves slow the decline but don't lift the route.** Under RLOO, the median final q(rare)/q₀ is 0.004 and 0.002 on D0, 0.008 and 0.017 on D2, and 0.027 on D4 (`tables/overlap.csv`). Training the common route also trains the shared moves, which keeps the rare route from falling as far. The split cell's rare move still loses.
 - **There was no temporary lift like RQ2's W2.** The largest RLOO peak was 1.34 × q₀. In RQ2 the rare route's own moves also carried a bonus; here they don't (RQ2-5).
@@ -88,7 +88,7 @@ At update 400, group `all`:
 | `entropy_high` | 0.024 | 0.736 | 0.760 | 17 pure, 3 compounded sharpening |
 | `teacher` | 0.988 | −0.199 | 0.789 | 20 compounded sharpening |
 
-**Temperature frontier at its boundary.** In every arm, the β search for the temperature frontier ends at its upper limit, β = 8 (`boundary_hit` is set on all 200 records at updates 200 and 400, group `all`). The base's most likely route is correct, so sharpening it as far as the grid allows maximises J, as in Phase 2 (`docs/pilot-report.md`, D3). The frontier is therefore a lower bound. A larger β could only raise it, which makes "beyond temperature" even less likely. No label above would change.
+**Temperature frontier at its boundary.** In every arm, the β search for the temperature frontier ends at its upper limit, β = 8 (`boundary_hit` is set on all 200 records at updates 200 and 400, group `all`). The base's most likely route is correct, so sharpening it as far as the grid allows maximises J, as in Phase 2 (`docs/results/pilot.md`, D3). The frontier is therefore a lower bound. A larger β could only raise it, which makes "beyond temperature" even less likely. No label above would change.
 
 `tables/split.csv` gives Δcap, Δrel and labels for every arm, checkpoint and group, with the D2 label beside H12, as the pre-registration lists. The two labels agree in every row except four:
 - At update 200, one λ = 0.1 unit is compounded sharpening under H12 but pure sharpening under D2 (groups `all` and `seen`).
@@ -124,7 +124,7 @@ It did not check the N = 16 and c ∈ {0.5, 2} counts. It also did not recompute
 pip install -e ".[dev,deep,viz]"
 python experiments/rq3_phase1.py config                                      # writes configs/rq3_grid.json
 python -m capsplit.harness run configs/rq3_grid.json --out results --workers 8   # about 80 s on 8 cores
-python experiments/rq3_phase1.py report --results results/rq3_grid --out docs/rq3
+python experiments/rq3_phase1.py report --results results/rq3_grid --out results/published/rq3_phase1/report
 ```
 
 `results/published/rq3_phase1/` holds the index, config, manifests, base info, training logs and the 100 saved policy files, all committed (2.8 MB; `.gitignore` makes an exception to its `*.pt` rule for this folder). The metrics files (84 MB) are left out; the run command regenerates them. Each 12-character folder is one arm, named by the hash of its config: `2c1fa75f0680` none, `a5db44698948` rloo, `f56bfcae514f` entropy_low, `133502f0a8df` entropy_high, `28f747161bc6` teacher. `index.json` maps every run to its folder and to its base under `bases/`. If the package isn't importable after `pip install -e` (Python 3.14 skips `.pth` files that macOS marks hidden), prefix the commands with `PYTHONPATH=src`.

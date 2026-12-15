@@ -21,7 +21,7 @@ This is one piece of RQ2. The RQ2 *training dynamics* part (3 algorithms, Δrel 
 
 ## 2. What exists
 
-The pilot (`docs/pilot-report.md` §4) built a first version:
+The pilot (`docs/results/pilot.md` §4) built a first version:
 
 | Piece | Where | State |
 |---|---|---|
@@ -85,7 +85,7 @@ In the isolated-route world, the route has length H, equal to the horizon, so an
 - The integral gives exactly the blueprint's D6 numbers (148,403, 17,837, 2,354, 359, 61), so D6's "scalar logit gap" model is this one.
 - Predicted at η = 1: 148,409 updates at q₀ = 10⁻⁶; fitted slope over the 9 points of §6.1 is −0.844; local slope between the two smallest is −0.928.
 
-**Deliverable:** this derivation written up in `docs/proofs.md` as a new section (or `docs/notes/time-to-cross.md` if the team prefers proofs.md to stay frozen; **team decision**), with the fitted slope over [10⁻⁶, 10⁻²] at H = 8, ℓ = 0.1 computed from the integral. It needs a second-person check like the other proofs.
+**Deliverable:** this derivation written up in `docs/proofs.md` as a new section (or `docs/time-to-cross.md` if the team prefers proofs.md to stay frozen; **team decision**), with the fitted slope over [10⁻⁶, 10⁻²] at H = 8, ℓ = 0.1 computed from the integral. It needs a second-person check like the other proofs.
 
 **What the reduction does not cover:** it breaks when the route cells are not symmetric (random off-route logits change the denominator per cell), and when H is longer than the route, because then detours that loop back are erased onto the same route (`loop_erased`) and add correct trajectories. Those are the robustness conditions in §6.2.
 
@@ -137,7 +137,7 @@ REINFORCE (`train/tabular.reinforce`) on arm A at q₀ ∈ {10⁻⁴, 10⁻³, 1
 
 ## 7. Pre-registered predictions and decision rule
 
-Frozen in `docs/rq2-preregistration.md` and tagged `rq2-frozen` before any full run. A `--quick` smoke run may happen before freezing; it uses only q₀ ≥ 10⁻⁴, and nobody looks at arm B crossing outcomes before the freeze.
+Frozen in `docs/preregistration/rq2.md` and tagged `rq2-frozen` before any full run. A `--quick` smoke run may happen before freezing; it uses only q₀ ≥ 10⁻⁴, and nobody looks at arm B crossing outcomes before the freeze.
 
 | ID | Claim | Supported if | Contradicted if |
 |---|---|---|---|
@@ -162,13 +162,13 @@ Anything between supported and contradicted is inconclusive. The bands for P1 an
 | `experiments/pilot_rq2.py`, `run_pilot.py` | Unchanged |
 | `tests/test_crossing.py` (new) | Crossing and censoring edge cases; the scalar recursion (with the 4/3 factor) reproduces the pilot's arm A counts exactly (17,842 / 2,358 / 362 / 63); the integral reproduces D6's numbers (17,837 / 2,354 / 359 / 61) and is within 5% of the recursion; slope helper on synthetic power laws |
 | `tests/test_rq2.py` (new) | Full-table PG equals the scalar recursion on the isolated world; W3 has exactly 2 correct routes; ratio bisection hits its target; `--quick` runs end to end. Long runs marked `slow`. |
-| `docs/rq2-preregistration.md` (new) | §6 settings and §7 table, frozen |
-| `docs/proofs.md` or `docs/notes/time-to-cross.md` | The §5 derivation |
-| `docs/rq2-time-to-cross.md` (new) | Results report, generated numbers only, written after the run |
+| `docs/preregistration/rq2.md` (new) | §6 settings and §7 table, frozen |
+| `docs/proofs.md` or `docs/time-to-cross.md` | The §5 derivation |
+| `docs/results/rq2.md` (new) | Results report, generated numbers only, written after the run |
 | `docs/DECISIONS.md` | Crossing rule, σ, H choice, cap and any bug fixes |
 | `README.md` | Status line and layout rows once the report exists |
 
-The `viz` extra (matplotlib) is already declared; figures go to `results/` and are copied into `docs/rq2/` for the report, as RQ3 did.
+The `viz` extra (matplotlib) is already declared; figures go to `results/` and are copied into `results/published/rq2/` for the report, as RQ3 did.
 
 ## 9. Constraints
 

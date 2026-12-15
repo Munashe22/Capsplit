@@ -1,6 +1,6 @@
 # Pre-registration: RQ3 Phase 1, interventions in the tabular grid world
 
-**Status:** frozen before the main run of `configs/rq3_grid.json` (git tag `rq3p1-prereg-frozen`). Changes after the freeze go in `docs/DECISIONS.md`, and affected runs are redone. Design: `docs/rq3-phase1-design.md`.
+**Status:** frozen before the main run of `configs/rq3_grid.json` (git tag `rq3p1-prereg-frozen`). Changes after the freeze go in `docs/DECISIONS.md`, and affected runs are redone. Design: `docs/design/rq3-phase1.md`.
 
 Before the freeze, only the pilot ran, on seeds 1000–1004 (§4). No run used seeds 0–19.
 

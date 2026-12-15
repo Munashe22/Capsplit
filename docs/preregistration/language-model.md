@@ -21,7 +21,7 @@ No training of `configs/lm_main.json` had run.
 | π1 | The same model with a trained LoRA adapter (r = 8, on q and v projections) |
 | Arms | `none`; `rl` (GRPO-style, 8 problems × 8 samples per update); `sft` (on train problems the base cannot reach); `sft_then_rl` (half and half); 200 updates each, seeds 0, 1, 2 |
 
-**Measurement** (decision L11 and `docs/lm_design.md`):
+**Measurement** (decision L11 and `docs/design/language-model.md`):
 
 - **Classification.** Set A (400 base samples per problem) classifies each problem. With a 95% Clopper–Pearson interval and N = 16:
   - **reachable:** the interval's lower bound is ≥ 1/16;

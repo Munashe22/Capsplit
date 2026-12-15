@@ -9,7 +9,7 @@ RQ3 asks which interventions create capability gain (blueprint §2.6). For the t
 - **Prediction:** with no shared parameters, on-policy training cannot create capability gain. Only imported information can, meaning teacher data or hint states (blueprint §6.4).
 - **Contradicted if:** Phase 1 on-policy training gives lasting Δcap.
 
-The goal is to **test that prediction**, not to fill in the blueprint's Target table. It is the Phase 1 half of RQ3; Phase 2 (`docs/report.md`) tested the shared-parameter half. The on-policy arm's curves also give the RQ2 "training dynamics" picture for one algorithm (Δrel and Δcap at each checkpoint, 20 seeds).
+The goal is to **test that prediction**, not to fill in the blueprint's Target table. It is the Phase 1 half of RQ3; Phase 2 (`docs/results/rq3-phase2.md`) tested the shared-parameter half. The on-policy arm's curves also give the RQ2 "training dynamics" picture for one algorithm (Δrel and Δcap at each checkpoint, 20 seeds).
 
 Owner: Bilal. Scope agreed on 2026-11-30: one world size, no Q-learning.
 
@@ -18,7 +18,7 @@ Owner: Bilal. Scope agreed on 2026-11-30: one world size, no Q-learning.
 - **Harness** (`src/capsplit/harness/`): grid task (`tasks/grid.py`), per-prompt tabular grid policy (`policies/tabular_grid.py`), exact backend with the Δrel/Δcap split and H12/H39 labels (D2 reported alongside, F-1), run manifests, `--workers`. The RQ4 grid sweep (5×5, H = 8, 20 seeds, 4 arms, 400 updates) took about 3 minutes with 8 workers.
 - **Trainers:** `rloo`, `rl_entropy` (constant entropy bonus), `sft_rl` (SFT for a fraction of the budget, then RL), `hints` (re-rolls groups from a forced demonstration prefix; `hint_when` is `all_fail` or `always`), `none`. All take a prompt subset. The grid policy already supports forced prefixes (`sample(..., prefixes=)`) and `log_prob(..., start=)`, so SFT should run on grids, but it hasn't been run on one.
 - **Worlds:** RQ2's W3 (`experiments/rq2_time_to_cross.py`): 5×5, H = 8, walls at rows 1–3 × columns 1–3, exactly 2 correct routes that share only the start and goal cells.
-- **What RQ2 already found** (`docs/rq2-time-to-cross.md` §2, P4): under exact PG, a rarer competing route never crossed in the disjoint worlds. With 2 shared moves (W2) it rose temporarily (10–27 × its start) and then collapsed. RQ2-5 records that W2's base also put the rare-route bonus on the shared moves, which moved q₀(common).
+- **What RQ2 already found** (`docs/results/rq2.md` §2, P4): under exact PG, a rarer competing route never crossed in the disjoint worlds. With 2 shared moves (W2) it rose temporarily (10–27 × its start) and then collapsed. RQ2-5 records that W2's base also put the rare-route bonus on the shared moves, which moved q₀(common).
 
 **Gaps:** the base recipes plant one favoured route per prompt, not a common route plus a calibrated rare one. `GridTask.demonstrations` returns every shortest route, so teacher data can't be pointed at the rare route. The entropy bonus can't be switched off part way through training. Training logs count successes, not which route succeeded.
 
@@ -145,7 +145,7 @@ Counts between the two bands are **inconclusive**.
 - Every layout has the route count and k it claims.
 - Teacher data and the entropy bonus are off after update 200, according to the training logs.
 
-The thresholds, worlds, arms and q₀ levels are frozen in `docs/rq3-phase1-preregistration.md`, tagged `rq3p1-prereg-frozen`, before the main run.
+The thresholds, worlds, arms and q₀ levels are frozen in `docs/preregistration/rq3-phase1.md`, tagged `rq3p1-prereg-frozen`, before the main run.
 
 ## 8. Code changes
 
@@ -158,7 +158,7 @@ The thresholds, worlds, arms and q₀ levels are frozen in `docs/rq3-phase1-prer
 | `configs/rq3_grid.json` (new) | §5–6 |
 | `experiments/rq3_phase1.py` (new) | Validity checks, P1–P4 tables, overlap and mechanism tables, figures, written from saved metrics and logs |
 | `tests/test_rq3_phase1.py` (new) | Layout route counts and k. Base hits targets. The entropy bonus really stops at its update. `demos` override. Route counts in the log match a hand count. SFT runs on the grid policy. Existing configs unchanged (byte-identical outputs on `grid_example.json`) |
-| Docs | `docs/rq3-phase1-preregistration.md`; results in `docs/rq3-phase1.md`; DECISIONS entries; TASKS row; README status |
+| Docs | `docs/preregistration/rq3-phase1.md`; results in `docs/results/rq3-phase1.md`; DECISIONS entries; TASKS row; README status |
 
 ## 9. Constraints
 

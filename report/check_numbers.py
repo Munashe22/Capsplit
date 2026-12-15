@@ -89,28 +89,28 @@ quoted("rq1 sharpening at c=5", f"{at5['a_per']} of 78 cases tempered per step a
 check("rq1 capability at every c", all(r["h12_landed"] == r["trials"] for r in sens if r["case"].startswith("c_")), "")
 
 # --- RQ2 ---------------------------------------------------------------
-arm_a = {float(r["q0_target"]): int(r["updates"]) for r in rows("docs/rq2/tables/arm_a.csv")
+arm_a = {float(r["q0_target"]): int(r["updates"]) for r in rows("results/published/rq2/tables/arm_a.csv")
          if float(r["lr"]) == 1.0}
 for q, text in ((1e-2, "63"), (1e-4, "2,358"), (1e-6, "148,409")):
     quoted(f"rq2 updates at {q}", f"{arm_a[q]:,}", text)
-robust = rows("docs/rq2/tables/robust.csv")
+robust = rows("results/published/rq2/tables/robust.csv")
 r1 = {r["draw"]: float(r["fitted_slope_of_draw"]) for r in robust if r["condition"] == "R1"}
 r2 = {float(r["fitted_slope_of_draw"]) for r in robust if r["condition"] == "R2"}
 check("rq2 R1 draws", len(r1) == 20, len(r1))
 check("rq2 R1 slope range", (f"{min(r1.values()):.3f}", f"{max(r1.values()):.3f}") == ("-0.855", "-0.846"), r1)
 check("rq2 R2 slope", [f"{x:.3f}" for x in r2] == ["-0.874"], r2)
-arm_b = [r for r in rows("docs/rq2/tables/arm_b.csv") if float(r["lr"]) == 1.0]
+arm_b = [r for r in rows("results/published/rq2/tables/arm_b.csv") if float(r["lr"]) == 1.0]
 frac = {(r["world"], float(r["ratio"])): float(r["fraction_crossing_primary"]) for r in arm_b}
 check("rq2 W2 fractions", (frac["W2", 0.5], frac["W2", 0.01]) == (0.25, 0.10), frac)
 check("rq2 disjoint none cross", all(frac[w, x] == 0 for w in ("W1", "W3") for x in (0.5, 0.1, 0.01)), frac)
-sampled = [r for r in rows("docs/rq2/tables/sampled.csv")
+sampled = [r for r in rows("results/published/rq2/tables/sampled.csv")
            if r["arm"] == "A" and float(r["q0_target"]) == 1e-4][0]
 check("rq2 sampled", (sampled["crossed"], float(sampled["median_updates"]),
                       float(sampled["median_episodes"])) == ("20", 4395, 140640), sampled)
 
 # --- RQ3 tabular -------------------------------------------------------
 cross = {(r["arm"], r["layout"], r["level"]): int(r["seeds_crossing"])
-         for r in rows("docs/rq3/tables/crossings.csv")
+         for r in rows("results/published/rq3_phase1/report/tables/crossings.csv")
          if r["step"] == "400" and r["n"] == "64" and float(r["c"]) == 1}
 for arm, want in (("rloo", (0, 0)), ("entropy_low", (0, 0)), ("entropy_high", (1, 1)), ("teacher", (20, 20))):
     got = (cross[arm, "D0", "unseen"], cross[arm, "D0", "seen"])
@@ -118,7 +118,7 @@ for arm, want in (("rloo", (0, 0)), ("entropy_low", (0, 0)), ("entropy_high", (1
 high = {k: v for k, v in cross.items() if k[0] == "entropy_high"}
 check("rq3p1 3 of 120 lasting", sum(high.values()) == 3 and len(high) == 6, high)
 check("rq3p1 teacher everywhere", all(v == 20 for k, v in cross.items() if k[0] == "teacher"), cross)
-mech = rows("docs/rq3/tables/mechanism.csv")
+mech = rows("results/published/rq3_phase1/report/tables/mechanism.csv")
 check("rq3p1 no crossing without a sample",
       all(int(r["crossing_without_rare_sample"]) == 0 for r in mech), "")
 
@@ -171,7 +171,7 @@ diffs = [m(a, "4", "hard_heldout", "delta_cap") - m(a, "0", "hard_heldout", "del
 check("seq H3 transfer range", (f"{min(diffs):.3f}", f"{max(diffs):.3f}") == ("0.008", "0.015"), diffs)
 
 # --- RQ4 ---------------------------------------------------------------
-units = rows("docs/rq4/tables/units.csv")
+units = rows("results/published/rq4/tables/units.csv")
 final = {"phase2": "1000", "phase1": "400"}
 prim = {p: [u for u in units if u["phase"] == p and u["step"] == s and u["group"] == "heldout"]
         for p, s in final.items()}
@@ -199,13 +199,13 @@ pooled = prim["phase1"] + prim["phase2"]
 for label, text in (("capability", "0.789"), ("reweighting", "0.588"), ("compounded_sharpening", "0.030")):
     cell = [u for u in pooled if u["label"] == label]
     quoted(f"rq4 disagreement {label}", f"{1 - sum(map(agrees, cell)) / len(cell):.3f}", text)
-rq4 = load("docs/rq4/verdicts.json")
+rq4 = load("results/published/rq4/verdicts.json")
 check("rq4 CIs", [f"{x:.3f}" for x in rq4["Q1"]["ci"] + rq4["Q2"]["ci"]]
       == ["0.962", "1.000", "0.383", "0.717"], (rq4["Q1"]["ci"], rq4["Q2"]["ci"]))
-srr = (ROOT / "docs/rq4/verdicts.md").read_text(encoding="utf-8")
+srr = (ROOT / "results/published/rq4/verdicts.md").read_text(encoding="utf-8")
 by_question = []
 for phase in ("phase2", "phase1"):
-    seen = [(float(r["j0"]) > 1 / 64, float(r["j1"]) > 1 / 64) for r in rows("docs/rq4/tables/unit_j.csv") if r["phase"] == phase]
+    seen = [(float(r["j0"]) > 1 / 64, float(r["j1"]) > 1 / 64) for r in rows("results/published/rq4/tables/unit_j.csv") if r["phase"] == phase]
     kept, lost, new = seen.count((True, True)), seen.count((True, False)), seen.count((False, True))
     by_question += [f"{kept / (kept + lost):.3f}", f"{new / (kept + new):.3f}"]
 quoted("rq4 question-level scores", "{} and {} on the sequence units and {} and {} on the grid units".format(*by_question),
@@ -242,7 +242,7 @@ for needle in ("+0.0232 [+0.0000, +0.0536]", "+0.0197 [+0.0007, +0.0417]",
     check(f"lm verdicts {needle}", needle in vm, needle)
 
 # --- Language model: follow-up analyses (discovery, KL, tail) --------------
-disc = (ROOT / "docs/report_lm.md").read_text(encoding="utf-8")
+disc = (ROOT / "docs/results/language-model.md").read_text(encoding="utf-8")
 check("lm discovery pooled", "| unreachable | 141 | 18 | 20.10 |" in disc, "")
 check("lm discovery pA=0", "| 105 | 0 |" in disc, "")
 for t in ("Over 141 pairs", "18 discoveries against 20.10 predicted", "On the 105 pairs"):

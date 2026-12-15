@@ -6,7 +6,7 @@ pi(a | s) = softmax(shared[cell]), whatever the prompt. Prompts are grid variant
 same walls and different start or goal cells, like one agent navigating to several
 destinations, so training toward some goals moves the cells other goals use. That
 interference is what lets a prompt get *worse* under training, which RQ4's pass@k rule needs
-(docs/rq4-passk-design.md, section 5.2).
+(docs/design/rq4.md, section 5.2).
 
 All prompts must share one wall set, so their cell numbering (`compile_grid` numbers the
 non-wall cells) is identical; `_check` refuses a task where it isn't.

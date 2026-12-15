@@ -28,7 +28,7 @@ trap and lifts it above 0.5/N; and with a thin tail, sequence-level tempering at
 the same (q_beta(s) = q(s)^beta / sum q^beta is largest when the base's entropy is low). Spread
 steps and a smoothed tail keep hard solutions below the line at every beta. A random noise set
 also works in an exact fit but makes the GRU fit much worse and slower, so it is off.
-See docs/base_verification.md.
+See docs/verification/rq3-phase2-bases.md.
 
 Calibration (H11, D13): the hard weight `w` is searched in log space so that the median q_base
 of the hard correct solutions is `target_ratio / n`. Each trial trains from the same seeded

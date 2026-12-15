@@ -1,6 +1,6 @@
 # RQ3 (Phase 2): which post-training signals produce capability gain?
 
-> **Status: the RQ3 Phase 2 piece of the project, not the final report.** This report answers RQ3 from `docs/blueprint.md` §2.6 ("Which interventions create capability gain?") in the shared-parameter sequence setting, and touches part of RQ2 (what on-policy training changes). The project is a measurement project, and these parts are still to be done:
+> **Status: the RQ3 Phase 2 piece of the project, not the final report.** This report answers RQ3 from `docs/design/blueprint.md` §2.6 ("Which interventions create capability gain?") in the shared-parameter sequence setting, and touches part of RQ2 (what on-policy training changes). The project is a measurement project, and these parts are still to be done:
 > - **RQ2:** the time-to-cross curve and its dependence on base probability.
 > - **RQ3, Phase 1:** interventions in the tabular grid worlds.
 > - **RQ4:** how often a pass@k rule misdiagnoses a run, reported beside the SRR/NDR scores.
@@ -11,7 +11,7 @@ Every number here is copied from a generated file:
 - `results/published/experiment_main/tables/main.csv`
 - `results/published/experiment_main/verdicts.md` and `verdicts.json`
 - `results/published/experiment_main/tables/frontier.csv` and `labels.csv`
-- `docs/base_verification.md` and `docs/gate2.md`
+- `docs/verification/rq3-phase2-bases.md` and `docs/verification/rq3-phase2-rederivation.md`
 - the decisions log, `docs/DECISIONS.md`
 - the per-run metrics files under `results/main/`
 
@@ -80,7 +80,7 @@ The base is designed, not found:
 - **Engineered data and fit.** Hard prompts' training data is a "noisy trap": the trap plus all of its single-token mutations (H34). The fit uses label smoothing of 0.08 (H35).
 - **Calibration.** The weight on hard solutions is calibrated per (k, seed) so that the median hard solution has probability 0.2/64 (H36).
 
-These choices were made so that the base meets five criteria. `docs/base_verification.md` checks them on all 30 bases (k ∈ {0, 2, 4} × seeds 0–9), and all 30 pass.
+These choices were made so that the base meets five criteria. `docs/verification/rq3-phase2-bases.md` checks them on all 30 bases (k ∈ {0, 2, 4} × seeds 0–9), and all 30 pass.
 
 | Criterion | What it requires | Min .. max over the 30 bases |
 |---|---|---|
@@ -139,7 +139,7 @@ These choices were made so that the base meets five criteria. `docs/base_verific
 
 ### 3.5 Pre-registration and budget pilot
 
-The hypotheses, tests, thresholds and decision rule were written in `docs/preregistration.md` and frozen at Gate 1 (git tag `gate1-frozen`), before `configs/main.json` was run.
+The hypotheses, tests, thresholds and decision rule were written in `docs/preregistration/rq3-phase2.md` and frozen at Gate 1 (git tag `gate1-frozen`), before `configs/main.json` was run.
 
 The decision rule for a claim "X > τ":
 - **supported** if the lower end of the 95% bootstrap interval is above τ;
@@ -152,12 +152,12 @@ The update budget was fixed by one pilot run, on seed 100 (not an experiment see
 
 ### 3.6 Verification
 
-- **Per task:** each component (interfaces, runner, exact backend, base, each trainer, report generator) counted as done only after a *different* subagent verified it, typically by re-deriving numbers with its own code (`docs/TASKS.md`).
+- **Per task:** each component (interfaces, runner, exact backend, base, each trainer, report generator) counted as done only after a *different* subagent verified it, typically by re-deriving numbers with its own code.
 - **Gate 1:**
   - The full test suite passed (405 tests at the time), and the base was frozen.
   - Planted cases with known answers (sharpening, capability, reweighting) were labelled correctly and independently re-checked.
   - The proofs were checked step by step by one team member and independently re-derived by another (`docs/proofs.md`).
-- **Gate 2** (`docs/gate2.md`):
+- **Gate 2** (`docs/verification/rq3-phase2-rederivation.md`):
   - A subagent that did not build or run the experiment recomputed results from the saved base models and step-1000 checkpoints.
   - It used its own forward pass and its own construction of the correct solutions, without the harness's report or verdict code.
   - All 240 runs agree with the metrics files to within 3.4e-7, and it re-checked all four verdicts with a fresh bootstrap.
@@ -168,7 +168,7 @@ The update budget was fixed by one pilot run, on seed 100 (not an experiment see
 
 ### 4.1 Verdicts (primary N = 64, c = 1, update 1,000)
 
-Negative and null results are reported as prominently as positive ones. Each verdict comes with the caveat that must travel with it (from `docs/gate2.md`).
+Negative and null results are reported as prominently as positive ones. Each verdict comes with the caveat that must travel with it (from `docs/verification/rq3-phase2-rederivation.md`).
 
 | Hypothesis | Verdict | What it means, and the caveat |
 |---|---|---|
@@ -212,7 +212,7 @@ Values are the seed mean [95% bootstrap interval over 10 seeds], at N = 64, c = 
 
 On hard prompts Δrel is exactly 0 for every arm, because by design no hard solution is reachable under the base. On easy prompts Δcap is exactly 0, because every easy solution is reachable. So on hard prompts *all* change counts as capability, and on easy prompts all change is reliability.
 
-![Seed-mean Δcap on hard held-out prompts, per arm and k](../results/published/experiment_main/figures/main_grid.png)
+![Seed-mean Δcap on hard held-out prompts, per arm and k](../../results/published/experiment_main/figures/main_grid.png)
 
 *Figure 1. Δcap on held-out hard prompts. Every cell is within about ±0.011 of zero; the colour scale makes small effects look large.*
 
@@ -225,7 +225,7 @@ On hard prompts Δrel is exactly 0 for every arm, because by design no hard solu
 - **What it implies.** Measured at N = 64, this looks like capability; measured at the training budget, it would look like reliability.
 - **The per-run evidence.** In seed 0 at k = 0, 21 of the 24 hard-train prompts end with Δcap above 0.98, and the other 3 are slightly negative (`results/main/07feaf655290/seed-0.metrics.json`, `extra.delta_cap`). The training curves (Figure 2, middle row) show hard-train Δcap rising from about update 50, after Δrel has already levelled off.
 
-![Training curves for rloo](../results/published/experiment_main/figures/training_01_rloo.png)
+![Training curves for rloo](../../results/published/experiment_main/figures/training_01_rloo.png)
 
 *Figure 2. `rloo`, N = 64, c = 1: Δrel (blue) and Δcap (orange) over updates. Rows are all prompts, hard train and hard held-out; columns are k = 0, 2, 4. Bands show min–max over seeds.*
 
@@ -251,7 +251,7 @@ On hard prompts Δrel is exactly 0 for every arm, because by design no hard solu
 
 A related negative result: post-training lowers J on **held-out easy** prompts for every arm. At k = 0 the base scores +0.2745, against `rloo` +0.1861, `grpo` +0.1285 and `sft` +0.0745 (`main.csv`, easy_heldout j1). Gains on easy-train prompts did not carry over to easy prompts the policy did not train on.
 
-![Training curves for sft](../results/published/experiment_main/figures/training_04_sft.png)
+![Training curves for sft](../../results/published/experiment_main/figures/training_04_sft.png)
 
 *Figure 4. `sft`: hard-train Δcap rises to about 0.99 within 200 updates; overall Δrel goes negative (easy prompts lost); hard held-out stays within ±0.01 on average.*
 
@@ -265,7 +265,7 @@ A related negative result: post-training lowers J on **held-out easy** prompts f
   - The rest are majority labels on hard held-out cells that sit near ties (`sensitivity_flips.csv`).
   - None of these flips changes an H1–H4 verdict.
 
-![Trained pass@N vs best tempered base](../results/published/experiment_main/figures/frontier.png)
+![Trained pass@N vs best tempered base](../../results/published/experiment_main/figures/frontier.png)
 
 *Figure 3. Trained pass@64 against the best tempered base's pass@64, per group. Points above the diagonal beat every tempered base. Hard-train points clear it by a wide margin; hard held-out points all fall well below it.*
 
@@ -353,4 +353,4 @@ pytest
 - **Determinism.** Runs are deterministic given the seed: torch runs single-threaded and all generators are seeded (H22).
 - **Resuming.** An interrupted run resumes by skipping runs whose metrics file already exists (H23).
 - **Not repeated.** A full byte-identical re-run of the 240-run grid has not been done; determinism is covered by the runner tests.
-- **Base design alone:** `python -m capsplit.harness.bases.verify configs/base_v1.json --seeds 0-9 --out docs/base_verification.md`.
+- **Base design alone:** `python -m capsplit.harness.bases.verify configs/base_v1.json --seeds 0-9 --out docs/verification/rq3-phase2-bases.md`.

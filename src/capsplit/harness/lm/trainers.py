@@ -1,6 +1,6 @@
 """LM post-training arms (harness `Trainer`s): `lm_none`, `lm_rl`, `lm_sft`, `lm_sft_then_rl`.
 
-RL framing (docs/lm_design.md): an episode is one problem; the state is the chat-formatted prompt
+RL framing (docs/design/language-model.md): an episode is one problem; the state is the chat-formatted prompt
 plus the tokens generated so far; an action is the next token; the reward is terminal and binary,
 r = 1.0 if `task.verify(problem, completion_text)` else 0.0, so the return equals the reward and
 a policy's expected return on a problem is its success probability. Each trainer is an update rule

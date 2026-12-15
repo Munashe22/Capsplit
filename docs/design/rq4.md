@@ -32,7 +32,7 @@ RQ4 compares that call with the exact 2×2 label and reports a misdiagnosis rate
 | Pilot RQ4 script, k grid (`k_grid`: K_BASE up to the largest valid N) and k_large = 10 | `experiments/pilot_rq4.py` | Ran; 39/39 "capability" |
 | RQ3 Phase 2 experiment: 8 arms × k ∈ {0, 2, 4} × 10 seeds, 72 prompts, policies saved at 9 checkpoints, per-group labels at N ∈ {16, 64}, c ∈ {0.5, 1, 2} | `configs/main.json`, harness | Run once, on a teammate's machine. Results are not on this one. Rerun takes about 6.5 hours on 6 workers |
 | Harness grid task, tabular grid policy (separate logits per prompt), `tabular_reinforce` and `rloo` trainers with `only_tags`, checkpoint saving | `src/capsplit/harness/` | Done |
-| SRR/NDR definitions | `docs/notes/invisible-leash-scores.md` | **Unverified draft.** The team requires a person to check it against the paper first |
+| SRR/NDR definitions | `docs/verification/invisible-leash-scores.md` | **Unverified draft.** The team requires a person to check it against the paper first |
 
 **Groups in the RQ3 runs.** Each run is measured on 9 overlapping prompt groups: `all`, `easy`, `hard`, `train`, `heldout`, `easy_train`, `easy_heldout`, `hard_train` and `hard_heldout`. Each group's record, per (checkpoint, N, c), has:
 - a label (the E₁ rule, H39) and `extra.label_en` (the E_N rule);
@@ -128,7 +128,7 @@ Grid-policy options:
 | `src/capsplit/diagnostics.py` | Unchanged. If needed, add `srr_ndr(q0, q1, eps)` per prompt with explicit options for the note's open points (aggregation, zero denominators, boundary). |
 | `experiments/rq4_passk.py` (new) | Subcommands: `repro` (compare a rerun RQ3 report with `results/published/experiment_main/`), `labels` (label distribution only, for the pre-freeze check; never calls the rule), `score` (rule, agreement, per-cell rates, bootstrap intervals, verdicts, tables and figures). Units are read straight from the harness metrics files. |
 | `tests/test_tabular_grid_shared.py`, `tests/test_rq4.py` (new) | See §6.3. |
-| `docs/rq4-preregistration.md`, `docs/rq4-passk.md` (new); `docs/DECISIONS.md`, `README.md` | Pre-registration, report, decision log, status. |
+| `docs/preregistration/rq4.md`, `docs/results/rq4.md` (new); `docs/DECISIONS.md`, `README.md` | Pre-registration, report, decision log, status. |
 
 ### 6.2 Why the registry line is acceptable
 
@@ -150,7 +150,7 @@ The harness imports a fixed list of plug-in modules (H6). Registering in the ana
 
 ## 7. Pre-registered predictions and decision rule
 
-Frozen in `docs/rq4-preregistration.md` and tagged `rq4-frozen` **before any rule output is computed on full data**. Collecting J values, and the Phase 1 label check, may happen before the freeze. Calling `passk_rule` on real units may not, except in unit tests on synthetic data.
+Frozen in `docs/preregistration/rq4.md` and tagged `rq4-frozen` **before any rule output is computed on full data**. Collecting J values, and the Phase 1 label check, may happen before the freeze. Calling `passk_rule` on real units may not, except in unit tests on synthetic data.
 
 **Primary agreement:** D10's primary score, "capability or not". "Undetermined" counts as disagreement, and its rate is reported separately. Intervals come from RQ3's `harness.report.bootstrap_ci` applied to per-seed agreement rates. That is, each seed's rate is pooled over arms and k, so seeds are resampled jointly, as RQ3 did (10,000 resamples, RNG seed 0).
 

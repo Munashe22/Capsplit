@@ -1,7 +1,7 @@
 """RQ2 time to cross: isolated route (arm A), robustness, competing routes (arm B), sampled stretch.
 
-Design: docs/rq2-time-to-cross-design.md. Plan: docs/rq2-time-to-cross-plan.md. The constants
-below are frozen by docs/rq2-preregistration.md; changing one after the freeze is logged in
+Design: docs/design/rq2.md. The constants
+below are frozen by docs/preregistration/rq2.md; changing one after the freeze is logged in
 docs/DECISIONS.md and the affected runs are redone.
 
 Run: python experiments/rq2_time_to_cross.py {arm-a,robust,arm-b,sampled,report} [--quick] [--root DIR]
@@ -573,7 +573,7 @@ def _read_rows(path: pathlib.Path) -> list[dict]:
 def figures_from_tables(table_dir: pathlib.Path, fig_dir: pathlib.Path) -> list[pathlib.Path]:
     """Draw the three RQ2 figures from the report tables (arm_a.csv, robust.csv, arm_b.csv, arm_b_traces.csv).
 
-    The report writes these tables and then calls this, so the published tables in docs/rq2/tables
+    The report writes these tables and then calls this, so the published tables in results/published/rq2/tables
     redraw the published figures. A missing traces table skips that one figure.
     """
     import matplotlib

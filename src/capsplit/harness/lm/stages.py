@@ -1,4 +1,4 @@
-"""The LM experiment's data, base, train, measure and report stages (docs/lm_design.md, C5).
+"""The LM experiment's data, base, train, measure and report stages (docs/design/language-model.md, C5).
 
 Every stage: applies `config.runtime` (niceness, threads, the MPS hard cap), checks free memory
 before it starts, turns torch out-of-memory errors into a `MemoryGuardError` naming what to lower,
@@ -116,7 +116,7 @@ def adapter_path(out: Path, arm: str, seed: int, step: int) -> Path:
 
 
 def chunk_seed(seed: int, tag: str, set_name: str, temperature: float, problem: int) -> int:
-    """The torch seed of one sample chunk (docs/lm_design.md, "Seeds")."""
+    """The torch seed of one sample chunk (docs/design/language-model.md, "Seeds")."""
     seq = np.random.SeedSequence([seed, zlib.crc32(tag.encode()), zlib.crc32(set_name.encode()),
                                   round(temperature * 1000), int(problem)])
     return int(seq.generate_state(1, dtype=np.uint64)[0])

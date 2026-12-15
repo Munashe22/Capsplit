@@ -19,7 +19,7 @@ e) each hard correct solution shares exactly its first k tokens with the prompt'
 
 CLI::
 
-    python -m capsplit.harness.bases.verify configs/base_v1.json --seeds 0-9 --out docs/base_verification.md
+    python -m capsplit.harness.bases.verify configs/base_v1.json --seeds 0-9 --out docs/verification/rq3-phase2-bases.md
 """
 from __future__ import annotations
 
