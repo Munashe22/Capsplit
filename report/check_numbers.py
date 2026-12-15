@@ -204,6 +204,39 @@ for needle in ("+0.0232 [+0.0000, +0.0536]", "+0.0197 [+0.0007, +0.0417]",
                "| L1 | **SUPPORTED**", "| L2 | **INCONCLUSIVE**", "| L3 | **SUPPORTED**"):
     check(f"lm verdicts {needle}", needle in vm, needle)
 
+# --- Language model: follow-up analyses (discovery, KL, tail) --------------
+disc = (ROOT / "docs/report_lm.md").read_text(encoding="utf-8")
+check("lm discovery pooled", "| unreachable | 141 | 18 | 20.10 |" in disc, "")
+check("lm discovery pA=0", "| 105 | 0 |" in disc, "")
+for t in ("Over 141 pairs", "18 discoveries against 20.10 predicted", "On the 105 pairs"):
+    check(f"lm discovery text {t}", t in QMD, t)
+KL = "results/published/lm_main/kl/tables/"
+k2 = {(r["arm"], r["group"]): r for r in rows(KL + "k2_groups.csv")}
+r = k2["rl", "train_unreachable_never"]
+quoted("kl rl never", f"{float(r['kl']):.2f} nats $[{float(r['kl_lo']):.2f}, {float(r['kl_hi']):.2f}]$",
+       "2.86 nats $[2.46, 3.30]$")
+check("kl rl never no gain", abs(float(r["delta_p"])) < 0.005, r["delta_p"])
+quoted("kl rl reachable", f"{float(k2['rl', 'train_reachable']['kl']):.2f} nats", "0.25 nats")
+quoted("kl sft unreachable", f"{float(k2['sft', 'train_unreachable_never']['kl']):.2f} nats", "9.51 nats")
+k1 = {r["arm"]: r for r in rows(KL + "k1.csv")}
+quoted("kl K1 pooled", f"{100 * float(k1['pooled']['fraction']):.1f}% of cells", "18.5% of cells")
+quoted("kl K1 posthoc", f"{k1['pooled']['violations_posthoc']} failure in {int(k1['pooled']['n']):,}", "1 failure in 1,620")
+viol = [r for r in rows(KL + "per_problem.csv") if r["violation"] == "true"]
+quoted("kl K1 causes", f"Of these {len(viol)} failures, {sum(r['degenerate'] == 'true' for r in viol)} come from",
+       "Of these 300 failures, 230 come from")
+TL = PUB / "lm_main" / "tail"
+pred = load(TL / "tail.json")["predictions"]["P1_mine"]
+quoted("tail tight", f"Of the {pred['targets']} problems not classified reachable, {pred['tight']} have",
+       "Of the 76 problems not classified reachable, 30 have")
+bc = rows("results/published/lm_main/tail/tables/budget_curve.csv")
+first_none = min(int(r["N"]) for r in bc if r["n_unreachable"] == "0")
+check("tail no unreachable from N", first_none == 8192 and "by $N = 8192$ no problem" in QMD, first_none)
+dz = rows("results/published/lm_main/tail/tables/discovery.csv")[0]
+quoted("tail discovery bracket",
+       f"from {float(dz['p_a_zero_predicted_lo']):.1f} to {float(dz['p_a_zero_predicted_hi']):.1f} discoveries",
+       "from 1.1 to 54.6 discoveries")
+check("tail discovery observed 0", dz["p_a_zero_discovered"] == "0", dz)
+
 print(f"{count} checks, {len(failures)} failures")
 for f in failures:
     print("FAIL", f)

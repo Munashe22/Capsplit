@@ -116,7 +116,7 @@ In a 5×5 world ($H = 8$) with one common route (base probability 0.2) and one r
 <!-- Owner: Sazan -->
 ## Shared-parameter sequence task
 
-A small recurrent policy writes 5 tokens from a 6-symbol vocabulary for 72 prompts, each with two correct sequences; easy prompts are reachable under the base and hard ones are not, even after tempering. A shared-structure level $k \in \{0, 2, 4\}$ sets how many leading tokens of a hard solution follow the easy rule. We ran 7 training signals and a no-training control, 10 seeds each, 1,000 updates, measured exactly at $N = 64$ (240 runs; @tbl-seq).
+Here one recurrent policy, a small GRU, is shared by 72 prompts, so training on some prompts can change the others. For each prompt it writes 5 tokens from a 6-symbol vocabulary, and exactly two of the 7,776 possible sequences are correct. Half the prompts are easy and half are hard. A third of each type is held out, leaving 24 easy and 24 hard training prompts. The base was pre-trained on all 72 prompts and built so that easy prompts are reachable at $N = 64$ while no hard solution is, at any of 26 temperatures in either tempering family. A shared-structure level $k \in \{0, 2, 4\}$ sets how many leading tokens of a hard solution follow the easy rule, so $k$ controls how much of the hard skill can be built from the easy one. We ran 7 training signals and a no-training control at each $k$, with 10 seeds and 1,000 updates each (240 runs). Every sequence is enumerated, so all quantities are exact (@tbl-seq).
 
 | Arm | Train $k{=}0$ | $k{=}2$ | $k{=}4$ | Held $k{=}0$ | $k{=}2$ | $k{=}4$ |
 |:--|--:|--:|--:|--:|--:|--:|
@@ -132,12 +132,12 @@ A small recurrent policy writes 5 tokens from a 6-symbol vocabulary for 72 promp
 
 The pre-registered verdicts, with "near zero" meaning at most 0.02:
 
-- **H1** (RL alone gives mostly reliability, near-zero capability at $k = 0$): **not supported**. Its condition that 90% of the gain be reliability held in 0 of 10 seeds, and capability was far from zero on hard *training* prompts, where RLOO drew about 16,000 samples per prompt, far more than $N = 64$. "Unreachable at $N$" is not "unreachable during training", so this is not evidence that RL creates capability in general.
-- **H2** (capability under RL rises with shared structure), primary test on held-out prompts: **not supported**. The rise from $k = 0$ to 4 is $+0.0060$ $[0.0040, 0.0081]$, real but below 0.02. The secondary test on trained prompts is supported ($+0.367$).
-- **H3** (SFT and hints give capability on trained hard prompts, with transfer depending on $k$): **supported** on a literal reading; the transfer differences, 0.008 to 0.015, are detectable but below 0.02.
-- **H4** (SFT then RL beats either alone on held-out hard prompts): **inconclusive**.
+- **H1** (RL alone gives mostly reliability and near-zero capability at $k = 0$): **not supported**. Reliability made up at least 90% of the gain in 0 of 10 seeds. On held-out hard prompts capability was near zero, as predicted, but on hard *training* prompts RLOO gained 0.582. This is not evidence that RL creates capability in general. "Unreachable" is defined at $N = 64$, while RLOO drew about 16,000 samples per training prompt over training (16 per prompt per update), enough to find rare solutions and reinforce them.
+- **H2** (capability under RL rises with shared structure), primary test on held-out prompts: **not supported**. The rise from $k = 0$ to 4 is $+0.0060$ $[0.0040, 0.0081]$: real, but below 0.02. The secondary test on trained prompts is supported ($+0.367$).
+- **H3** (SFT and hints give capability on trained hard prompts, with transfer depending on $k$): **supported** as worded. SFT and both hint arms gained capability on trained hard prompts at every $k$, and transfer rose with $k$ by 0.008 to 0.015. The rise is detectable but below the 0.02 we call near zero, so transfer is negligible in practice.
+- **H4** (SFT then RL beats either alone on held-out hard prompts): **inconclusive**. Every paired difference was within 0.01 of zero, with an interval containing zero.
 
-Two side effects matter. SFT on hard prompts collapsed success on easy training prompts from 0.274 to 0.030 at $k = 0$, and following it with RL restored it to 0.911. At $k = 0$ every trained arm also lowered success on held-out *easy* prompts (from 0.275 to 0.186 for RLOO). On trained hard prompts SFT reached about 0.99 at every $k$, while the RL-only arms depended more on shared structure.
+Two side effects matter. SFT on hard prompts collapsed success on easy training prompts from 0.274 to 0.030 at $k = 0$, and following it with RL restored it to 0.911. At $k = 0$ every trained arm also lowered success on held-out *easy* prompts (from 0.275 to 0.186 for RLOO), so post-training damaged a skill the base had. On trained hard prompts SFT reached about 0.99 at every $k$, while the RL-only arms depended on shared structure. The overall picture is that every signal could create capability on the prompts it trained on, and none of them carried it to new prompts.
 
 <!-- Owner: Bilal -->
 # RQ4: how often does a pass@$k$ rule misdiagnose?
@@ -158,9 +158,9 @@ The 0.986 says more about the run mix than about the rule. The rule said sharpen
 <!-- Owner: Sazan -->
 # A small language-model experiment
 
-As a step beyond exact worlds, we applied a sampled version of the split to Qwen2.5-0.5B-Instruct [@qwen2024] with a LoRA adapter [@hu2021] on 180 generated arithmetic problems (120 train, 60 held out), 200 updates, 3 seeds, $N = 16$. From 400 base samples per problem, 104 problems were classified reachable, 73 unreachable and 3 ambiguous.
+As a step beyond exact worlds, we applied a sampled version of the split to Qwen2.5-0.5B-Instruct [@qwen2024] with a LoRA adapter [@hu2021] on 180 generated arithmetic problems (120 train, 60 held out). Three arms, RL, SFT and SFT then RL, were trained for 200 updates with 3 seeds each, beside an untrained control, and measured at $N = 16$. Reachability here is estimated from samples, not computed: from 400 base samples per problem, 104 problems were classified reachable, 73 unreachable and 3 ambiguous.
 
-**The pre-registered null check failed.** Scoring a fresh sample of the *base* model as if it were trained should give a gain whose interval contains zero. It gave $-0.0078$ $[-0.0130, -0.0032]$ on all problems and $-0.0098$ $[-0.0156, -0.0043]$ on training problems; it passed on held-out problems ($-0.0039$ $[-0.0133, 0.0042]$). All results below should be read with that in mind. A post-hoc check found the same three verdicts whether the base rate came from the registered sample, the null sample or both pooled. The base-model stage also ran from a working tree with uncommitted changes.
+**The pre-registered null check failed.** Scoring a fresh sample of the *base* model as if it were trained should give a gain whose interval contains zero. It gave $-0.0078$ $[-0.0130, -0.0032]$ on all problems and $-0.0098$ $[-0.0156, -0.0043]$ on training problems; it passed on held-out problems ($-0.0039$ $[-0.0133, 0.0042]$). The measurement therefore reports a small loss where nothing changed, and every result below should be read with that in mind. A post-hoc check gave the same three verdicts whether the base rate came from the registered sample, the null sample or both pooled. The base-model stage also ran from a working tree with uncommitted changes, which its manifest records.
 
 | Arm | Gain, all | Gain, train | Gain, held out |
 |:--|:--:|:--:|:--:|
@@ -173,6 +173,14 @@ As a step beyond exact worlds, we applied a sampled version of the split to Qwen
 - **L1** (RL gains on unreachable training problems occur only where training sampled a correct answer): **supported**. In each seed, the 40 to 42 never-solved problems contributed between $-0.0005$ and $-0.0001$; the 5 to 7 solved at least once contributed 0.040 to 0.046.
 - **L2** (no arm gains capability beyond 0.02 on held-out unreachable problems): **inconclusive**. The pooled contributions were 0.023 $[0.000, 0.054]$ for RL, 0.020 $[0.001, 0.042]$ for SFT and 0.030 $[0.000, 0.070]$ for SFT then RL, over 26 problems. We therefore cannot say whether capability transferred to held-out problems.
 - **L3** (SFT on unreachable problems lowers success on reachable ones): **supported**, with a reachable-class contribution of $-0.079$ $[-0.120, -0.041]$ on all problems.
+
+Three follow-up analyses are exploratory. The discovery comparison was listed in the original pre-registration as descriptive, but its code was written after the results were seen. The KL and tail analyses were designed after the main results were known, and each was pre-registered before its own numbers existed.
+
+- **Discovery matches the base rate.** If RL adds nothing but repeated sampling, the base success rate predicts when training first samples a correct answer. Over 141 pairs of an unreachable training problem and a seed, RL made 18 discoveries against 20.10 predicted. On the 105 pairs where the base never succeeded in 400 samples it made none.
+- **The model moves without progress.** On training problems RL never solved, the KL divergence from the base, estimated from samples, was 2.86 nats $[2.46, 3.30]$ with no change in success, against 0.25 nats on reachable training problems where success rose. SFT moved furthest, 9.51 nats on its unreachable training problems. The registered check that each KL respects the lower bound set by the change in success failed in 18.5% of cells against a 5% line. Of these 300 failures, 230 come from smoothing cells where both success rates are 0 or both are 1, and the rest from sampling noise in the bound. A post-hoc variant that handles both leaves 1 failure in 1,620.
+- **Exact bounds on rare successes.** By partially expanding the base model's token tree, we bracketed each problem's base success probability with exact lower and upper bounds. Of the 76 problems not classified reachable, 30 have brackets tight within a factor of 10. Importance-sampling estimates in the style of @angell2026 failed their pre-registered stop gate, so only the brackets are used. With the brackets, labels can be extended far beyond $N = 16$: by $N = 8192$ no problem is still certified unreachable. On the problems where the base never succeeded, the brackets allow anywhere from 1.1 to 54.6 discoveries against the 0 observed, so they are too loose to test discovery there.
+
+Together these fit the reading that RL's capability gain here is the discovery, by repeated sampling, of answers the base could already produce rarely. With one small model and a failed null check, this is suggestive only.
 
 <!-- Owner: shared; each owner adds or edits the paragraph for their study -->
 # Limitations
@@ -190,9 +198,8 @@ We also departed from the plan in places:
 - The tabular RQ3 study used one world size and had no hint arm or Q-learning. Its rare-route probability and learning rate were set in a pilot.
 - The sequence task used 10 seeds instead of the planned 20, so its percentile intervals are probably too narrow. Per-arm sample counts were pre-registered but not logged, and arms are matched on updates rather than samples.
 - RQ4's support scores use settings the team has not yet ratified.
-- The freeze tags that the documents name for the sequence-task and language-model pre-registrations (`gate1-frozen`, `lm-prereg-frozen`) are not in the repository.
 
-The language-model experiment used one 0.5B model, LoRA only, synthetic arithmetic and 3 seeds, with reachability classified from samples, and its null check failed. A later exploratory analysis of base tail probabilities failed its own stop gate and reports only brackets. Under much larger budgets, problems called unreachable here become ambiguous or reachable.
+The language-model experiment used one 0.5B model, LoRA only, synthetic arithmetic and 3 seeds, with reachability classified from samples, and its null check failed. Its KL bound check also failed as registered. The exploratory tail analysis failed its own stop gate and reports only brackets, which are exact only up to the model's float16 arithmetic. Under much larger budgets, problems called unreachable here become ambiguous or reachable.
 
 <!-- Owner: Bilal -->
 # Takeaways
