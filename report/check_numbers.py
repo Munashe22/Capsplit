@@ -1,4 +1,4 @@
-"""Recompute the numbers in final_report.qmd from committed result files.
+"""Recompute numbers in final_report.qmd and supplement.qmd from committed result files.
 
 Run from anywhere: python report/check_numbers.py
 Uses only the standard library. Exits non-zero on any mismatch.
@@ -6,6 +6,7 @@ Uses only the standard library. Exits non-zero on any mismatch.
 
 import csv
 import json
+import re
 import sys
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -13,7 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PUB = ROOT / "results" / "published"
-QMD = (ROOT / "report" / "final_report.qmd").read_text(encoding="utf-8")
+PAPER = (ROOT / "report" / "final_report.qmd").read_text(encoding="utf-8")
+SUPP = (ROOT / "report" / "supplement.qmd").read_text(encoding="utf-8")
+QMD = SUPP + PAPER  # a number must appear in at least one of the two
 
 failures = []
 count = 0
@@ -36,7 +39,7 @@ def check(label, ok, detail=""):
 
 
 def quoted(label, computed, text):
-    """`computed` formats to `text`, and `text` appears in the report."""
+    """`computed` formats to `text`, and `text` appears in the paper or the supplement."""
     check(label, computed == text and text in QMD,
           f"computed {computed!r}, expected {text!r}, in report: {text in QMD}")
 
@@ -260,6 +263,11 @@ quoted("tail discovery bracket",
        f"from {float(dz['p_a_zero_predicted_lo']):.1f} to {float(dz['p_a_zero_predicted_hi']):.1f} discoveries",
        "from 1.1 to 54.6 discoveries")
 check("tail discovery observed 0", dz["p_a_zero_discovered"] == "0", dz)
+
+# --- Paper against supplement ------------------------------------------
+sections = set(re.findall(r"\bS(\d+)\b", PAPER))
+headings = [x for x in SUPP.splitlines() if x.startswith("# ") and ".unnumbered" not in x]
+check("paper cites real supplement sections", all(1 <= int(x) <= len(headings) for x in sections), sections)
 
 print(f"{count} checks, {len(failures)} failures")
 for f in failures:

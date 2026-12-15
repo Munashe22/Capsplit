@@ -32,7 +32,8 @@ is known.
 
 ## Status
 
-As of 2026-12-15. The final report is [report/final_report.pdf](report/final_report.pdf).
+As of 2026-12-15. The final report is [report/final_report.pdf](report/final_report.pdf),
+with detail in [report/supplement.pdf](report/supplement.pdf).
 
 **Done**
 
