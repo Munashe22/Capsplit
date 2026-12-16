@@ -1,6 +1,6 @@
 # SRR and NDR in *The Invisible Leash*
 
-> **Status: checked against v4 on 2026-11-24 by Claude (Bilal's request), not yet signed off by a person.** Every entry below was compared with the arXiv v4 HTML page text, including Appendix C.4. The definitions match. Section references are corrected and three of the four open points are answered from the paper (see the discrepancy list). The project rule still wants a person to confirm; once someone has, replace this notice with their name and the date. The choices in "Our convention" were ratified by the team (DECISIONS RQ4-5).
+> **Status: signed off by Munashe Mhlanga on 2026-12-15.** Munashe confirmed the definitions against arXiv v4 (Definitions 3.1 to 3.3 and Appendix C.4). Claude had checked the whole note against v4 on 2026-11-24 (Bilal's request): every entry below was compared with the arXiv v4 HTML page text, including Appendix C.4. The definitions match. Section references are corrected and three of the four open points are answered from the paper (see the discrepancy list). The sign-off came after the scores were reported (DECISIONS RQ4-6). The choices in "Our convention" were ratified by the team (DECISIONS RQ4-5).
 
 **Source:** Wu, Xuan, Lu, Liu, Dong, Harchaoui and Choi, *The Invisible Leash? Why RLVR May or May Not Escape Its Origin*, [arXiv:2507.14843v4](https://arxiv.org/html/2507.14843v4).
 

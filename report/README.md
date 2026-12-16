@@ -48,9 +48,11 @@ The rest were copied by hand from the named file.
 Checked on 2026-12-03 against the arXiv abstract pages (Williams 1992 against Crossref).
 Most were checked at abstract level only. The leave-one-out estimator was confirmed in
 Section 2.3 of Ahmadian et al. The support-retention and net-discovery definitions rest on
-`docs/verification/invisible-leash-scores.md` (arXiv v4), which still awaits a person's sign-off.
+`docs/verification/invisible-leash-scores.md` (arXiv v4), which Munashe Mhlanga signed off on
+2026-12-15.
 
-## Known open point
+## Departure from pre-registration
 
-No person has yet checked `docs/verification/invisible-leash-scores.md` against the paper, as RQ4's
-pre-registration asked. This is logged as a departure in `docs/DECISIONS.md` RQ4-6.
+RQ4's pre-registration asked for a person to check `docs/verification/invisible-leash-scores.md` against
+the paper before the scores were reported. The check was done on 2026-12-15, after they were. This is
+logged in `docs/DECISIONS.md` RQ4-6.
