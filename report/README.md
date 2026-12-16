@@ -2,9 +2,9 @@
 
 | File | What it is |
 |---|---|
-| `final_report.qmd`, `final_report.pdf` | The paper, 6 pages (Quarto, Typst PDF) |
+| `final_report.qmd`, `final_report.pdf` | The paper, 7 pages (Quarto, Typst PDF) |
 | `references.bib` | BibTeX entries |
-| `make_figures.py`, `figures/` | The paper's two figures, drawn from `results/published/rq2/tables/` and `results/published/rq4/tables/` |
+| `make_figures.py`, `figures/` | The paper's four figures. One is a schematic; the others are drawn from `results/published/` (`rq2/tables/`, `rq4/tables/`, `experiment_main/tables/`) |
 | `check_numbers.py` | Recomputes many of the numbers behind it from committed result files |
 
 The paper cites supplemental material as S1 to S10. It is submitted with the paper and is not kept

@@ -71,6 +71,13 @@ sens = rows("results/published/rq1/sensitivity.csv")
 b = [int(r["h12_landed"]) for r in sens if r["case"].startswith("b_") and float(r["c"]) in (3, 5)]
 check("rq1 reweighting lands 0 at c=3,5", b and not any(b), b)
 
+planted = {"Pure sharpening": ("a_per", "a_seq"), "Compounded sharpening": ("ap_per", "ap_seq"),
+           "Reweighting": ("b_param", "b_direct"), "Capability": ("c_param", "c_direct")}
+for name, cases in planted.items():
+    cells = [sum(int(r["h12_landed"]) for r in sens if r["case"] in cases and float(r["c"]) == c) for c in (0.5, 1, 3, 5)]
+    line = f"| {name} | " + " | ".join(map(str, cells)) + " |"
+    check(f"rq1 threshold table {name}", line in PAPER, line)
+
 landed = {}
 for r in land:
     for rule in ("h12", "d2"):
@@ -162,6 +169,14 @@ check("seq all arms lower held-out easy at k=0",
 check("seq SFT about 0.99 trained", all(m("sft", k, "hard_train", "delta_cap") > 0.985 for k in "024"), "")
 check("seq held-out below 0.02",
       all(m(a, k, "hard_heldout", "delta_cap") < 0.02 for a in table.values() for k in "024"), "")
+path = {(r["group"], r["metric"], r["step"]): float(r["mean"])
+        for r in rows("results/published/experiment_main/tables/trajectory.csv")
+        if r["arm"] == "rloo" and r["factors"] == "task.shared_prefix=0"}
+for step, rel, cap in (("25", "0.182", "0.001"), ("1000", "0.226", "0.193")):
+    quoted(f"seq rloo reliability at {step}", f"{path['all', 'delta_rel', step]:.3f}", rel)
+    quoted(f"seq rloo capability at {step}", f"{path['all', 'delta_cap', step]:.3f}", cap)
+check("seq rloo held-out capability never above zero",
+      all(x <= 0 for (g, metric, _), x in path.items() if (g, metric) == ("hard_heldout", "delta_cap")), "")
 v = (PUB / "experiment_main" / "verdicts.md").read_text(encoding="utf-8")
 for needle in ("0.0060", "0.0040", "0.0081"):
     check(f"seq H2 {needle}", needle in v and stated(needle), needle)
