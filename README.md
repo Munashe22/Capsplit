@@ -3,7 +3,7 @@
 **When reinforcement learning improves a policy, did it learn something new, or does it just do more
 often what it could already do?**
 
-DSAN 6650 final project by Bilal Malik, Sazan Khalid, Munashe and Mohammad Yassin.
+DSAN 6650 final project by Bilal Malik, Sazan Khalid, Munashe Mhlanga and Mohammad Yassin.
 Read the paper: **[report/final_report.pdf](report/final_report.pdf)**
 
 ## What this project does

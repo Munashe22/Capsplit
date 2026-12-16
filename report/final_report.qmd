@@ -1,6 +1,6 @@
 ---
 title: "Learned Improvement or Pre-Existing Capability? Splitting Post-Training Gains into Reliability and Capability"
-author: "Bilal Malik, Sazan Khalid, Munashe, Mohammad Yassin"
+author: "Bilal Malik, Sazan Khalid, Munashe Mhlanga, Mohammad Yassin"
 date: "2026-12-15"
 subtitle: "DSAN 6650 final project report"
 abstract: |
